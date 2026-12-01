@@ -163,6 +163,7 @@
     <string name="set_more_core_d">Código abierto (Apache-2.0). Inspecciona el protocolo</string>
     <string name="set_backup_header">Copia de seguridad</string>
     <string name="set_backup_body">La copia de la identidad incluye la clave de este dispositivo y todos los dispositivos emparejados, así que una restauración es toda la app. La exportación de la libreta de direcciones son solo tus dispositivos emparejados. Compártela con otro de tus dispositivos sin mover tu identidad.</string>
+    <string name="backup_no_memory">Este dispositivo no tiene memoria suficiente para abrir o guardar esa copia de seguridad.</string>
     <string name="set_backup_export_identity">Exportar identidad</string>
     <string name="set_backup_import_identity">Importar identidad</string>
     <string name="set_backup_export_addresses">Exportar direcciones</string>
@@ -346,6 +347,7 @@
     <string name="adv_by_address_d">Para redes donde los dispositivos no se encuentran entre sí. Necesita un dispositivo emparejado y archivos elegidos en Enviar.</string>
     <string name="adv_identity">Identidad</string>
     <string name="adv_key_label">Clave de este dispositivo (destinatario age)</string>
+    <string name="adv_pq_key_label">Clave poscuántica (huella)</string>
     <string name="adv_rotate_inbox">Nuevo buzón</string>
     <string name="adv_rotate_body">Da a este dispositivo un nuevo buzón privado en el relay. Los dispositivos emparejados lo conocerán la próxima vez que les envíes algo. Hasta entonces, puede que sus envíos por internet no lleguen.</string>
     <string name="adv_rotate_confirm">Crear un buzón nuevo</string>

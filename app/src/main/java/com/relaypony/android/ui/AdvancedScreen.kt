@@ -169,6 +169,11 @@ fun AdvancedScreen(controller: TransferController) {
             controller.myHandle,
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
         )
+        Text(stringResource(R.string.adv_pq_key_label), style = MaterialTheme.typography.titleSmall)
+        Text(
+            controller.myPqId,
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = {
                 context.getSystemService(ClipboardManager::class.java)

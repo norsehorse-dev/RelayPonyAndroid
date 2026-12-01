@@ -1,0 +1,176 @@
+# RelayPony protocol v4 (RelayPony 5.0)
+
+Status: draft, Rev 1, December 2026. Normative for RelayPony 5.0 on Android, iOS and Desktop.
+Where this document and code disagree, the shared test vectors win, then this document.
+
+Everything in protocol v3 (PROTOCOL_v3.md) stays as it is unless a section below changes it.
+Sections 2, 3, 8 and 9 are implemented and pinned by vectors. Sections 4 to 7 are the agreed
+design and become normative as each lands; until then their message layouts may still change.
+
+---
+
+## 1. What v4 is for
+
+v3 has two kinds of protection, and both rest on one X25519 key per device.
+
+- **Confidentiality** is always an age file sealed to the peer's `age1` handle: the manifest and
+  every file, sealed signaling, and the pairing, inbox and unpair messages.
+- **Authentication** is one HMAC key family, `K(info)`, from static X25519 between the two device
+  keys (v3 section 1).
+
+A recording of today's traffic could be opened by a future quantum computer, because X25519 is all
+that protects the age files. v4 gives each device a second, post-quantum key and moves both kinds
+of protection onto it for every pair of devices that have exchanged those keys. It changes no
+discovery format, no pairing format and no relay operation, so a 5.0 device and a 4.x device keep
+working together exactly as two 4.x devices do.
+
+## 2. Keys
+
+- **Handle**: unchanged. A device's age X25519 recipient, `age1...`. It stays the device's address:
+  the trust store, routes, inboxes and discovery are all still keyed by it.
+- **Hybrid key**: new. An age hybrid identity, `AGE-SECRET-KEY-PQ-1...`, which is a 32-byte seed.
+  Its public key is the 1216-byte MLKEM768-X25519 key age writes as `age1pq1...`. An encapsulation
+  to it is 1120 bytes. The construction is age's own (`mlkem768x25519` stanza, the X-Wing KEM in
+  HPKE); RelayPony uses the AgePony cores for it and adds nothing.
+- The seed is 32 fresh random bytes. It is **not** derived from the X25519 secret: that secret is
+  what a quantum computer recovers from the public handle.
+- **pqId**: a fingerprint binding a hybrid key to the handle it belongs to.
+
+  ```
+  pqId = b64u(SHA-256("relaypony/pqid/v1" || 0x00 || handle || 0x00 || pqPublicKey))     43 chars
+  ```
+
+A device creates its hybrid key on first launch of 5.0 and keeps it beside the X25519 identity.
+Updating from 4.x changes nothing about the X25519 identity or any paired device.
+
+## 3. The v2 pair key family
+
+Two paired devices that have each encapsulated once to the other's hybrid key (section 4) hold two
+32-byte shared secrets. With `lo` / `hi` the two handles sorted as strings:
+
+```
+pairSecret = HKDF(ss(lo to hi) || ss(hi to lo),
+                  salt = lo || 0x00 || hi || 0x00 || pqIdLo || pqIdHi,
+                  info = "relaypony/pair/pq/v1")
+
+K5(info)   = HKDF(X25519(mySecret, peerPublic) || pairSecret,
+                  salt = lo || 0x00 || hi,
+                  info)
+```
+
+`ss(lo to hi)` is the secret the `lo` device encapsulated to the `hi` device's hybrid key. HKDF is
+HKDF-SHA256 with a 32-byte output, as in v3. `K5` is hybrid: it holds if either X25519 or ML-KEM
+holds. The `info` strings:
+
+| info | Use |
+|---|---|
+| `relaypony/hello/v2` | HELLO sender tag (section 6) |
+| `relaypony/signal/mac/v2` | Sealed signaling tag (section 6) |
+| `relaypony/ponydirect/peerkey/v2` | PonyDirect handshake and stream MACs, relay stream |
+| `relaypony/pq/confirm/v1` | Key message confirm tag (section 4) |
+| `relaypony/inbox/v2`, `relaypony/unpair/v2` | Inbox and unpair notice tags (section 6) |
+
+A key from one `info` is never used for another purpose. The v3 family `K(info)` is still used for
+4.x peers, and to authenticate the key message itself.
+
+## 4. The key message, RPG1 (design)
+
+One message carries the hybrid keys and the two encapsulations, for new pairs, word-code pairs and
+pairs made on 4.x alike.
+
+```
+body = "RPG1|" from "|" to "|" b64u(pqPublicKey of from) "|" b64u(ct) "|" atMs "|" confirm
+tag  = HMAC(K("relaypony/pq/key/v1"), body)
+msg  = age_seal(to, body "|" hex(tag))
+```
+
+- `ct` is an encapsulation to the receiver's hybrid key, or empty when the sender does not know
+  that key yet (an offer). `confirm` is empty until the sender holds `pairSecret`, then
+  `hex(HMAC(K5("relaypony/pq/confirm/v1"), from "|" to))`.
+- `age_seal` is to the receiver's hybrid key once the sender has it, otherwise to the `age1` handle.
+- The tag is under the v3 family. Authentication only has to hold at the moment of the exchange;
+  what a later quantum computer threatens is confidentiality, and the encapsulations are
+  post-quantum. A forged `RPG1` cannot yield a `K5` tag, because the forger cannot learn the secret
+  the honest side encapsulated to the pinned hybrid key.
+- Delivered like the v3 pairing messages: the peer's inbox on its relay, and a LAN `PAIR` frame
+  (0x08) when the peer is discovered. `RPG1` joins `RPQ1`, `RPA1` and `RPU1` on the PAIR listener's
+  allow-list, for the reason `RPU1` is there: only a paired device can produce the tag.
+- Sent when a device is pinned, on launch for each paired device with no pair secret, and when
+  such a device is discovered or signals. Messages are idempotent.
+- A 4.x device does not know the `RPG1` prefix and drops the message.
+
+Sizes, measured: an `RPG1` with key, ct and confirm is 3392 bytes of plaintext, 5051 bytes sealed
+and 6736 characters as a relay blob. Both carriers cap at 16384.
+
+## 5. Discovery (design)
+
+A device that speaks v4 adds `pq=1` to its mDNS TXT record and sets bit 1 (0x02) of the beacon
+ANNOUNCE flags byte. They are a hint for when to start an `RPG1` exchange and are never a trust
+decision. The hybrid key itself never appears in discovery or in the pairing QR; it only travels
+inside sealed messages. The QR (`RP2`), the pairing messages and word-code pairing are unchanged.
+
+## 6. Using the pair secret (design)
+
+Between two devices that hold a pair secret:
+
+| | v3 | v4 |
+|---|---|---|
+| Manifest and files | age file to the `age1` handle | age file to the hybrid key only; scheme byte stays 0x01 |
+| HELLO sender tag | `RPH1`, K(`relaypony/hello/v1`) | `RPH2`, same 44-byte tail, K5(`relaypony/hello/v2`) |
+| Sealed signaling | `RPS2` to the handle, tag under K | `RPS3` to the hybrid key, tag under K5 |
+| Inbox and unpair notices | `RPI1`, `RPU1` | `RPI2`, `RPU2`, hybrid sealed, K5 tags |
+| PonyDirect key, relay stream | K(`relaypony/ponydirect/peerkey/v1`) | K5(`relaypony/ponydirect/peerkey/v2`) |
+
+```
+RPH2 tail = "RPH2" || u64be(timeMs) || HMAC(K5("relaypony/hello/v2"), "RPH2" || u64be(timeMs) || body)
+```
+
+A receiver holds both of its identities, so it opens an age file sealed to either.
+
+Switch-over: a device can verify v2 tags as soon as it holds the pair secret. It sends the v4 forms
+once it has also seen a valid `confirm` or any valid v2 tag from the peer, and from then on refuses
+the v3 forms from that peer. Once a peer has been seen speaking v4, this device does not send it a
+file sealed to the X25519 handle; it completes the key exchange first or fails with a message.
+
+## 7. Compatibility (design)
+
+| Case | Result |
+|---|---|
+| 5.0 with 4.x, any pairing or transfer | Works as 4.2 does, on the v3 forms. |
+| A pair made on 4.x, both now on 5.0 | Becomes post-quantum by itself on first contact. No re-pairing. |
+| Local network only | The key exchange runs over the LAN `PAIR` frame. |
+| 3.x | Not supported in 5.0: no handle polling, no plaintext `RPS1`, no `RP1` codes, no untagged HELLO from a paired device. |
+
+Known limits: the pairing messages and the first `RPG1` offer are sealed to the X25519 handle, so a
+recording opened later shows the names and inbox ids exchanged at pairing (rotating the inbox
+afterwards replaces the id); and a device stays on the v3 forms toward a peer for as long as that
+peer stays on 4.x.
+
+## 8. Identity backup, format 2
+
+The backup envelope (an age scrypt file, as before) gains one optional field, `pqIdentity`, the
+`AGE-SECRET-KEY-PQ-1...` string, and `version` becomes 2. Readers ignore fields they do not know:
+
+- A format 1 backup imports on 5.0. The device keeps the hybrid key it already has.
+- A format 2 backup imports on 4.x as the classical identity it contains.
+- A `pqIdentity` that does not parse is dropped and the rest of the backup still imports.
+
+The addresses-only export is unchanged and stays at version 1.
+
+Both exports are written at scrypt work factor 16 (64 MiB), on every platform. Through 4.x they
+used age's default of 18, which needs 256 MiB: the whole heap of an Android app, so exporting ran
+out of memory on phones. Readers accept the factor the file names. Android asks for a large heap
+so that a factor 18 backup from 4.x can still be opened where the device allows it.
+
+## 9. Test vectors
+
+`docs/vectors/pq_vectors.json` fixes every value in sections 2 and 3 from these inputs: the X25519
+scalars and handles of the PeerKey vector (scalarA = 0x01..0x20, scalarB = 0x20..0x01), hybrid
+seeds 0xA0..0xBF (A) and 0xC0..0xDF (B), and encapsulation randomness 0x40..0x7F (A to B) and
+0x80..0xBF (B to A). It holds both public keys and pqIds, both ciphertexts and shared secrets,
+`pairSecret`, four `K5` keys, an `RPH2` tag, a confirm tag, and two age files sealed to B.
+`docs/vectors/pq_from_swift.json` holds an encapsulation and an age file produced by the Swift core
+for A. The Kotlin `PqVectorsTests` and the Swift suite assert both files.
+
+`tools/pq_relay_probe.sh` checks a relay's blob cap: 7000, 12000 and 16384 characters must come
+back intact and 16388 must be refused.

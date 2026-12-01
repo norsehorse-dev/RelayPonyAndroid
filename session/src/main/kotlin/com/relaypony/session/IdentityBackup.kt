@@ -3,6 +3,7 @@ package com.relaypony.session
 import com.agepony.core.Age
 import com.agepony.core.recipients.ScryptIdentity
 import com.agepony.core.recipients.ScryptRecipient
+import com.relaypony.crypto.PqIdentity
 import com.relaypony.session.pairing.InboxIds
 import com.relaypony.session.pairing.PeerRoute
 import com.relaypony.session.pairing.PinnedDevice
@@ -28,12 +29,24 @@ import java.io.OutputStream
  * channel trust (X25519 recipients pinned out-of-band) and deliberately has no passphrase mode.
  * Backups are a local, at-rest concern.
  *
- * [FORMAT_VERSION] lets a future build carry a richer identity (e.g. a hybrid post-quantum keypair)
- * without breaking older backups.
+ * Format 2 (5.0) adds this device's post-quantum identity (PROTOCOL_v4.md section 8). Every field
+ * added since format 1 is optional, and readers ignore fields they don't know, so a format 1
+ * backup imports here and a format 2 backup imports on 4.x as the classical identity it contains.
  */
 object IdentityBackup {
 
-    const val FORMAT_VERSION = 1
+    const val FORMAT_VERSION = 2
+
+    /**
+     * The scrypt work factor backups are written with (5.0). scrypt needs 128 * 2^factor * 8
+     * bytes: 64 MiB at 16. Through 4.x this was age's default of 18, which is 256 MiB, the whole
+     * heap of an Android app, so exporting ran out of memory on phones. Reading accepts whatever
+     * factor the file names, so 4.x backups still import where there is memory for them.
+     */
+    const val SCRYPT_WORK_FACTOR = 16
+
+    /** The addresses-only export has not changed since 4.0 and stays at 1. */
+    const val ADDRESS_FORMAT_VERSION = 1
 
     @Serializable
     private data class Envelope(
@@ -43,6 +56,8 @@ object IdentityBackup {
         // 4.0: this device's private relay inbox, so a restore keeps the inbox paired devices
         // already post to. Optional; older backups and older readers ignore it.
         val inboxId: String? = null,
+        // 5.0: this device's post-quantum identity, AGE-SECRET-KEY-PQ-1… Optional, as above.
+        val pqIdentity: String? = null,
     )
 
     @Serializable
@@ -61,6 +76,8 @@ object IdentityBackup {
         val devices: List<PinnedDevice>,
         val inboxId: String? = null,
         val routes: Map<String, PeerRoute> = emptyMap(),
+        /** 5.0: the post-quantum identity, or null when the backup has none or it doesn't parse. */
+        val pqIdentitySecret: String? = null,
     )
 
     private fun routesOf(devs: List<Dev>): Map<String, PeerRoute> =
@@ -71,7 +88,7 @@ object IdentityBackup {
 
     @Serializable
     private data class AddressEnvelope(
-        val version: Int = FORMAT_VERSION,
+        val version: Int = ADDRESS_FORMAT_VERSION,
         val kind: String = "addresses",
         val devices: List<Dev>,
     )
@@ -82,7 +99,7 @@ object IdentityBackup {
     fun exportAddresses(passphrase: String, devices: List<PinnedDevice>, out: OutputStream) {
         val env = AddressEnvelope(devices = devices.map { Dev(it.recipientHandle, it.name, it.pinnedAtEpochMs) })
         val plain = json.encodeToString(addressSerializer, env).toByteArray(Charsets.UTF_8)
-        Age.encryptStream(ByteArrayInputStream(plain), listOf(ScryptRecipient(passphrase)), out)
+        Age.encryptStream(ByteArrayInputStream(plain), listOf(ScryptRecipient(passphrase, SCRYPT_WORK_FACTOR)), out)
     }
 
     /** Decrypt an addresses backup and return its devices to MERGE. Also accepts a full identity
@@ -110,6 +127,7 @@ object IdentityBackup {
         out: OutputStream,
         inboxId: String? = null,
         routes: Map<String, PeerRoute> = emptyMap(),
+        pqIdentitySecret: String? = null,
     ) {
         val envelope = Envelope(
             identity = identitySecret,
@@ -118,9 +136,10 @@ object IdentityBackup {
                 Dev(it.recipientHandle, it.name, it.pinnedAtEpochMs, r?.inboxId, r?.relay)
             },
             inboxId = inboxId,
+            pqIdentity = pqIdentitySecret,
         )
         val plain = json.encodeToString(envelopeSerializer, envelope).toByteArray(Charsets.UTF_8)
-        Age.encryptStream(ByteArrayInputStream(plain), listOf(ScryptRecipient(passphrase)), out)
+        Age.encryptStream(ByteArrayInputStream(plain), listOf(ScryptRecipient(passphrase, SCRYPT_WORK_FACTOR)), out)
     }
 
     /** Decrypt an age scrypt file from [input] with [passphrase] and parse the envelope.
@@ -142,6 +161,7 @@ object IdentityBackup {
             envelope.devices.map { PinnedDevice(it.handle, it.name, it.pinnedAtEpochMs) },
             envelope.inboxId?.takeIf { InboxIds.isValid(it) },
             routesOf(envelope.devices),
+            envelope.pqIdentity?.trim()?.takeIf { runCatching { PqIdentity.fromString(it) }.isSuccess },
         )
     }
 }

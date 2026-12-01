@@ -163,6 +163,7 @@
     <string name="set_more_core_d">オープンソース (Apache-2.0)。プロトコルを確認</string>
     <string name="set_backup_header">バックアップ</string>
     <string name="set_backup_body">IDのバックアップにはこのデバイスの鍵とすべてのペア設定済みデバイスが含まれるため、復元するとアプリ全体が戻ります。アドレス帳のエクスポートはペア設定済みデバイスのみです。IDを移さずに自分の別のデバイスと共有できます。</string>
+    <string name="backup_no_memory">このデバイスには、そのバックアップを開いたり書き込んだりするためのメモリが足りません。</string>
     <string name="set_backup_export_identity">IDをエクスポート</string>
     <string name="set_backup_import_identity">IDをインポート</string>
     <string name="set_backup_export_addresses">アドレスをエクスポート</string>
@@ -346,6 +347,7 @@
     <string name="adv_by_address_d">デバイス同士が互いを見つけられないネットワーク向けです。ペア設定済みのデバイスと、送信画面で選んだファイルが必要です。</string>
     <string name="adv_identity">ID</string>
     <string name="adv_key_label">このデバイスの鍵 (age 受信者)</string>
+    <string name="adv_pq_key_label">耐量子鍵 (フィンガープリント)</string>
     <string name="adv_rotate_inbox">新しい受信箱</string>
     <string name="adv_rotate_body">このデバイスにリレー上の新しいプライベート受信箱を割り当てます。ペア設定済みのデバイスは、次にあなたが送信したときにそれを知ります。それまでは、相手からインターネット経由で送られたものが届かない場合があります。</string>
     <string name="adv_rotate_confirm">新しい受信箱を作成</string>

@@ -163,6 +163,7 @@
     <string name="set_more_core_d">Quelloffen (Apache-2.0). Prüfe das Protokoll</string>
     <string name="set_backup_header">Sicherung</string>
     <string name="set_backup_body">Die Identitätssicherung enthält den Schlüssel dieses Geräts sowie jedes gekoppelte Gerät, eine Wiederherstellung ist also die ganze App. Der Adressbuch-Export sind nur deine gekoppelten Geräte. Teile ihn mit einem anderen deiner eigenen Geräte, ohne deine Identität zu übertragen.</string>
+    <string name="backup_no_memory">Auf diesem Gerät reicht der Arbeitsspeicher nicht aus, um dieses Backup zu öffnen oder zu schreiben.</string>
     <string name="set_backup_export_identity">Identität exportieren</string>
     <string name="set_backup_import_identity">Identität importieren</string>
     <string name="set_backup_export_addresses">Adressen exportieren</string>
@@ -346,6 +347,7 @@
     <string name="adv_by_address_d">Für Netzwerke, in denen sich Geräte nicht gegenseitig finden. Braucht ein gekoppeltes Gerät und unter Senden ausgewählte Dateien.</string>
     <string name="adv_identity">Identität</string>
     <string name="adv_key_label">Schlüssel dieses Geräts (age-Empfänger)</string>
+    <string name="adv_pq_key_label">Post-Quanten-Schlüssel (Fingerabdruck)</string>
     <string name="adv_rotate_inbox">Neues Postfach</string>
     <string name="adv_rotate_body">Gib diesem Gerät ein neues privates Postfach auf dem Relay-Server. Gekoppelte Geräte erfahren es, wenn du ihnen das nächste Mal etwas sendest. Bis dahin kommen Sendungen von ihnen über das Internet eventuell nicht an.</string>
     <string name="adv_rotate_confirm">Neues Postfach erstellen</string>

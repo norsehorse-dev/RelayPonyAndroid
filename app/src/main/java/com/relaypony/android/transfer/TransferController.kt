@@ -28,6 +28,7 @@ import com.relaypony.android.MainActivity
 import com.relaypony.android.Demo
 import com.relaypony.android.R
 import com.relaypony.crypto.AgeProvider
+import com.relaypony.crypto.PqPair
 import com.relaypony.session.FanOut
 import com.relaypony.session.HelloAuth
 import com.relaypony.session.RefusedException
@@ -80,6 +81,8 @@ class TransferController(context: Context) {
     private val provider = AgeProvider()
     private val identityStore = KeystoreIdentityStore(appContext)
     private val identity = identityStore.loadOrCreate(provider)
+    /** 5.0: this device's post-quantum identity (PROTOCOL_v4.md section 2). Nothing sends with it yet. */
+    private val pqIdentity = identityStore.loadOrCreatePq()
     private val myRecipient = provider.recipientOf(identity)
     private val trustStore = PrefsTrustStore(appContext)
     private val inboxStore = PrefsInboxStore(appContext)
@@ -121,6 +124,8 @@ class TransferController(context: Context) {
 
     /** This device's recipient handle (age1 string), advertised over mDNS and shown in its QR. */
     val myHandle: String = String(provider.recipientToQr(myRecipient), Charsets.UTF_8)
+    /** The fingerprint of this device's post-quantum key, bound to [myHandle]. Shown in Advanced. */
+    val myPqId: String = PqPair.pqId(myHandle, pqIdentity.publicKey)
     /** This device's raw age X25519 scalar, for the WAN-direct dev spike. */
     val myScalar: ByteArray = provider.scalarOf(identity)
     /** The name used when the user hasn't set one: the phone's model. */
@@ -727,6 +732,12 @@ class TransferController(context: Context) {
         trustRevision.intValue++
     }
 
+    /** What to show when a backup export or import fails. Running out of memory (scrypt on a
+     *  backup written with a large work factor) gets a plain sentence, not the allocator's. */
+    private fun backupFailure(prefix: String, error: Throwable): String =
+        if (error is OutOfMemoryError) str(R.string.backup_no_memory)
+        else "$prefix: ${error.message ?: "unknown error"}"
+
     /** Export this device's identity + paired devices to [uri] as a passphrase-protected age file. */
     fun exportIdentity(uri: Uri, passphrase: String) {
         identityBusy.value = true
@@ -737,12 +748,13 @@ class TransferController(context: Context) {
                     IdentityBackup.export(
                         passphrase, provider.identityToString(identity), trustStore.all(), out,
                         inboxId = myInboxId, routes = peerRoutes.all(),
+                        pqIdentitySecret = pqIdentity.secretString(),
                     )
                 } ?: error("couldn't open the destination file")
             }
             main.post {
                 identityBusy.value = false
-                showNotice(result.fold({ "Identity exported." }, { "Export failed: ${it.message ?: "unknown error"}" }))
+                showNotice(result.fold({ "Identity exported." }, { backupFailure("Export failed", it) }))
             }
         }
     }
@@ -762,6 +774,8 @@ class TransferController(context: Context) {
                 result.fold(
                     { imported ->
                         identityStore.save(imported.identitySecret)
+                        // A format 1 backup has no post-quantum identity: this device keeps its own.
+                        imported.pqIdentitySecret?.let { identityStore.savePq(it) }
                         imported.devices.forEach { trustStore.pin(it.recipientHandle, it.name, it.pinnedAtEpochMs) }
                         imported.routes.forEach { (handle, route) -> peerRoutes.put(handle, route) }
                         imported.inboxId?.let { settings.edit().putString("inbox_id", it).apply() }
@@ -769,7 +783,7 @@ class TransferController(context: Context) {
                         refreshShareShortcuts()
                         showNotice("Imported ${imported.devices.size} device(s). Restart RelayPony to switch to the imported identity.")
                     },
-                    { showNotice("Import failed: ${it.message ?: "unknown error"}") },
+                    { showNotice(backupFailure("Import failed", it)) },
                 )
             }
         }
@@ -788,7 +802,7 @@ class TransferController(context: Context) {
             }
             main.post {
                 identityBusy.value = false
-                showNotice(result.fold({ "Address book exported." }, { "Export failed: ${it.message ?: "unknown error"}" }))
+                showNotice(result.fold({ "Address book exported." }, { backupFailure("Export failed", it) }))
             }
         }
     }
@@ -812,7 +826,7 @@ class TransferController(context: Context) {
                         refreshShareShortcuts()
                         showNotice("Imported ${devices.size} address(es).")
                     },
-                    { showNotice("Import failed: ${it.message ?: "unknown error"}") },
+                    { showNotice(backupFailure("Import failed", it)) },
                 )
             }
         }
@@ -1090,6 +1104,7 @@ class TransferController(context: Context) {
      * while remaining the same device — identity here is the key, never the address.
      */
     private fun addPeer(peer: NsdDiscovery.Peer) {
+        if (peer.recipientHandle == myHandle) return             // that's us (#6); the beacon path filters too
         val existing = peers.indexOfFirst { it.recipientHandle == peer.recipientHandle }
         if (existing >= 0) peers[existing] = peer else peers.add(peer)
     }

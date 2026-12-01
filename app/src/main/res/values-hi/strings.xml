@@ -159,6 +159,7 @@
     <string name="set_more_core_d">ओपन सोर्स (Apache-2.0)। प्रोटोकॉल का निरीक्षण करें</string>
     <string name="set_backup_header">बैकअप</string>
     <string name="set_backup_body">पहचान बैकअप में इस डिवाइस की कुंजी और हर युग्मित डिवाइस शामिल है, इसलिए पुनर्स्थापना पूरी ऐप होती है। पता पुस्तिका निर्यात केवल आपके युग्मित डिवाइस हैं। इसे अपनी पहचान हटाए बिना अपने किसी अन्य डिवाइस के साथ साझा करें।</string>
+    <string name="backup_no_memory">इस डिवाइस में उस बैकअप को खोलने या लिखने के लिए पर्याप्त मेमोरी नहीं है।</string>
     <string name="set_backup_export_identity">पहचान निर्यात करें</string>
     <string name="set_backup_import_identity">पहचान आयात करें</string>
     <string name="set_backup_export_addresses">पते निर्यात करें</string>
@@ -342,6 +343,7 @@
     <string name="adv_by_address_d">उन नेटवर्क के लिए जहाँ डिवाइस एक-दूसरे को नहीं ढूँढ पाते। इसके लिए एक युग्मित डिवाइस और भेजें में चुनी गई फ़ाइलें चाहिए।</string>
     <string name="adv_identity">पहचान</string>
     <string name="adv_key_label">इस डिवाइस की कुंजी (age प्राप्तकर्ता)</string>
+    <string name="adv_pq_key_label">पोस्ट-क्वांटम कुंजी (फ़िंगरप्रिंट)</string>
     <string name="adv_rotate_inbox">नया इनबॉक्स</string>
     <string name="adv_rotate_body">इस डिवाइस को रिले पर एक नया निजी इनबॉक्स दें। युग्मित डिवाइस इसे तब जानेंगे जब आप अगली बार उन्हें भेजेंगे। तब तक, इंटरनेट पर उनकी भेजी चीज़ें शायद न पहुँचें।</string>
     <string name="adv_rotate_confirm">नया इनबॉक्स बनाएँ</string>

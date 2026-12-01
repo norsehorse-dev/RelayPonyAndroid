@@ -163,6 +163,7 @@
     <string name="set_more_core_d">Open source (Apache-2.0). Inspecte le protocole</string>
     <string name="set_backup_header">Sauvegarde</string>
     <string name="set_backup_body">La sauvegarde de l\'identité inclut la clé de cet appareil ainsi que chaque appareil associé, donc une restauration rétablit toute l\'application. L\'export du carnet d\'adresses ne contient que tes appareils associés. Partage-le avec un autre de tes appareils sans déplacer ton identité.</string>
+    <string name="backup_no_memory">Cet appareil n\'a pas assez de mémoire pour ouvrir ou écrire cette sauvegarde.</string>
     <string name="set_backup_export_identity">Exporter l\'identité</string>
     <string name="set_backup_import_identity">Importer l\'identité</string>
     <string name="set_backup_export_addresses">Exporter les adresses</string>
@@ -346,6 +347,7 @@
     <string name="adv_by_address_d">Pour les réseaux où les appareils ne se trouvent pas entre eux. Nécessite un appareil associé et des fichiers choisis dans Envoyer.</string>
     <string name="adv_identity">Identité</string>
     <string name="adv_key_label">Clé de cet appareil (destinataire age)</string>
+    <string name="adv_pq_key_label">Clé post-quantique (empreinte)</string>
     <string name="adv_rotate_inbox">Nouvelle boîte de réception</string>
     <string name="adv_rotate_body">Donne à cet appareil une nouvelle boîte de réception privée sur le relais. Les appareils associés l\'apprennent la prochaine fois que tu leur envoies quelque chose. D\'ici là, leurs envois par internet risquent de ne pas arriver.</string>
     <string name="adv_rotate_confirm">Créer une nouvelle boîte de réception</string>

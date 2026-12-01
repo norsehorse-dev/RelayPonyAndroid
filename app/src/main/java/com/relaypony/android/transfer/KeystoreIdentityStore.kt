@@ -6,6 +6,7 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 import com.relaypony.crypto.AgeProvider
 import com.relaypony.crypto.Identity
+import com.relaypony.crypto.PqIdentity
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -36,6 +37,26 @@ class KeystoreIdentityStore(context: Context) {
      *  takes effect on the next launch (a running session keeps the identity it loaded at startup). */
     fun save(secret: String) {
         prefs.edit().putString(KEY_CT, encrypt(secret.trim())).apply()
+    }
+
+    /**
+     * 5.0: return the stored post-quantum identity, or generate, persist, and return one. Kept
+     * under its own preference, wrapped by the same Keystore key, so the X25519 identity above is
+     * read and written exactly as before and an update from 4.x changes nothing about it.
+     */
+    fun loadOrCreatePq(): PqIdentity {
+        prefs.getString(KEY_PQ_CT, null)?.let { stored ->
+            runCatching { return PqIdentity.fromString(decrypt(stored)) }
+        }
+        val identity = PqIdentity.generate()
+        prefs.edit().putString(KEY_PQ_CT, encrypt(identity.secretString())).apply()
+        return identity
+    }
+
+    /** Overwrite the stored post-quantum identity (an AGE-SECRET-KEY-PQ-1 string) from a backup.
+     *  Like [save], it takes effect on the next launch. */
+    fun savePq(secret: String) {
+        prefs.edit().putString(KEY_PQ_CT, encrypt(secret.trim())).apply()
     }
 
     private fun secretKey(): SecretKey {
@@ -76,6 +97,7 @@ class KeystoreIdentityStore(context: Context) {
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val ALIAS = "relaypony_identity_key"
         private const val KEY_CT = "identity_ct"
+        private const val KEY_PQ_CT = "pq_identity_ct"
         private const val TRANSFORM = "AES/GCM/NoPadding"
     }
 }

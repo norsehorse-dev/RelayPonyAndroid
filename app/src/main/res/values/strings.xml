@@ -195,6 +195,7 @@
     <string name="set_more_core_d">Open source (Apache-2.0). Inspect the protocol</string>
     <string name="set_backup_header">Backup</string>
     <string name="set_backup_body">Identity backup includes this device\'s key plus every paired device, so a restore is the whole app. Address book export is just your paired devices. Share it with another of your own devices without moving your identity.</string>
+    <string name="backup_no_memory">Not enough memory on this device to open or write that backup.</string>
     <string name="set_backup_export_identity">Export identity</string>
     <string name="set_backup_import_identity">Import identity</string>
     <string name="set_backup_export_addresses">Export addresses</string>
@@ -368,6 +369,7 @@
     <string name="adv_by_address_d">For networks where devices can\'t find each other. Needs a paired device and files picked on Send.</string>
     <string name="adv_identity">Identity</string>
     <string name="adv_key_label">This device\'s key (age recipient)</string>
+    <string name="adv_pq_key_label">Post-quantum key (fingerprint)</string>
     <string name="adv_rotate_inbox">New inbox</string>
     <string name="adv_rotate_body">Give this device a new private relay inbox. Paired devices learn it the next time you send to them. Until then, sends from them over the internet may not arrive.</string>
     <string name="adv_rotate_confirm">Make a new inbox</string>

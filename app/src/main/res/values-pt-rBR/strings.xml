@@ -163,6 +163,7 @@
     <string name="set_more_core_d">Código aberto (Apache-2.0). Inspecione o protocolo</string>
     <string name="set_backup_header">Backup</string>
     <string name="set_backup_body">O backup da identidade inclui a chave deste dispositivo e todos os dispositivos pareados, então uma restauração é o app inteiro. A exportação do catálogo de endereços é apenas seus dispositivos pareados. Compartilhe com outro dispositivo seu sem mover sua identidade.</string>
+    <string name="backup_no_memory">Este dispositivo não tem memória suficiente para abrir ou gravar esse backup.</string>
     <string name="set_backup_export_identity">Exportar identidade</string>
     <string name="set_backup_import_identity">Importar identidade</string>
     <string name="set_backup_export_addresses">Exportar endereços</string>
@@ -346,6 +347,7 @@
     <string name="adv_by_address_d">Para redes em que os dispositivos não se encontram. Precisa de um dispositivo pareado e de arquivos escolhidos em Enviar.</string>
     <string name="adv_identity">Identidade</string>
     <string name="adv_key_label">Chave deste dispositivo (destinatário age)</string>
+    <string name="adv_pq_key_label">Chave pós-quântica (impressão digital)</string>
     <string name="adv_rotate_inbox">Nova caixa de entrada</string>
     <string name="adv_rotate_body">Dê a este dispositivo uma nova caixa de entrada privada no relay. Os dispositivos pareados a conhecem na próxima vez que você enviar para eles. Até lá, envios deles pela internet podem não chegar.</string>
     <string name="adv_rotate_confirm">Criar nova caixa de entrada</string>
