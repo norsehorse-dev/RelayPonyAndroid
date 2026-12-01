@@ -284,6 +284,8 @@
     <string name="send_pair_peer">युग्मित करें</string>
     <string name="pair_unpaired_by">%1$s ने इस डिवाइस से युग्मन हटा दिया। एक-दूसरे को फिर से भेजने के लिए दोबारा युग्मित करें।</string>
     <string name="set_paired_header">युग्मित डिवाइस</string>
+    <string name="set_paired_pq">पोस्ट-क्वांटम पेयरिंग</string>
+    <string name="set_paired_not_pq">अभी पोस्ट-क्वांटम नहीं है। दोनों डिवाइस पर RelayPony 5 होते ही यह अपने आप बदल जाएगा।</string>
     <string name="set_paired_empty">अभी कोई युग्मित डिवाइस नहीं। जोड़ने के लिए ऊपर युग्मन आइकन पर टैप करें।</string>
     <string name="set_paired_remove">युग्मन हटाएँ</string>
     <string name="set_unpair_title">%1$s से युग्मन हटाएँ?</string>

@@ -288,6 +288,8 @@
     <string name="send_pair_peer">Parear</string>
     <string name="pair_unpaired_by">%1$s desfez o pareamento com este dispositivo. Para voltarem a enviar um para o outro, pareie novamente.</string>
     <string name="set_paired_header">Dispositivos pareados</string>
+    <string name="set_paired_pq">Pareamento pós-quântico</string>
+    <string name="set_paired_not_pq">Ainda não é pós-quântico. Muda sozinho quando os dois dispositivos tiverem o RelayPony 5.</string>
     <string name="set_paired_empty">Nenhum dispositivo pareado ainda. Toque no ícone de parear no topo para adicionar um.</string>
     <string name="set_paired_remove">Desparear</string>
     <string name="set_unpair_title">Desparear %1$s?</string>

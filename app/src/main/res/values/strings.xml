@@ -308,6 +308,8 @@
     <string name="send_pair_peer">Pair</string>
     <string name="pair_unpaired_by">%1$s unpaired from this device. To send to each other again, pair again.</string>
     <string name="set_paired_header">Paired devices</string>
+    <string name="set_paired_pq">Post-quantum pairing</string>
+    <string name="set_paired_not_pq">Not post-quantum yet. It switches by itself once both devices have RelayPony 5.</string>
     <string name="set_paired_empty">No paired devices yet. Tap the pair icon at the top to add one.</string>
     <string name="set_paired_remove">Unpair</string>
     <string name="set_unpair_title">Unpair %1$s?</string>

@@ -174,7 +174,7 @@ object PairMessages {
     }
 
     /** What a sealed relay payload turned out to be, by its plaintext prefix (section 6.1). */
-    enum class Kind { SIGNAL, PAIR_REQUEST, PAIR_ACK, INBOX, UNPAIR, UNKNOWN }
+    enum class Kind { SIGNAL, PAIR_REQUEST, PAIR_ACK, INBOX, UNPAIR, PQ_KEY, UNKNOWN }
 
     fun kindOf(plain: String): Kind = when {
         plain.startsWith("RPS2|") -> Kind.SIGNAL
@@ -182,6 +182,7 @@ object PairMessages {
         plain.startsWith("RPA1|") -> Kind.PAIR_ACK
         plain.startsWith("RPI1|") -> Kind.INBOX
         plain.startsWith("RPU1|") -> Kind.UNPAIR
+        plain.startsWith("RPG1|") -> Kind.PQ_KEY        // 5.0, PROTOCOL_v4.md section 4
         else -> Kind.UNKNOWN
     }
 }

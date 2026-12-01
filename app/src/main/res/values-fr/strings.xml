@@ -288,6 +288,8 @@
     <string name="send_pair_peer">Associer</string>
     <string name="pair_unpaired_by">%1$s s\'est dissocié de cet appareil. Associe-les à nouveau pour pouvoir échanger des fichiers.</string>
     <string name="set_paired_header">Appareils associés</string>
+    <string name="set_paired_pq">Association post-quantique</string>
+    <string name="set_paired_not_pq">Pas encore post-quantique. Cela change tout seul dès que les deux appareils ont RelayPony 5.</string>
     <string name="set_paired_empty">Aucun appareil associé pour l\'instant. Touche l\'icône d\'association en haut pour en ajouter un.</string>
     <string name="set_paired_remove">Dissocier</string>
     <string name="set_unpair_title">Dissocier %1$s ?</string>

@@ -36,6 +36,8 @@ import com.relaypony.transport.WireProtocol
 import com.relaypony.session.FileNames
 import com.relaypony.session.TransferLimits
 import com.relaypony.session.IdentityBackup
+import com.relaypony.session.pairing.PqExchange
+import com.relaypony.session.pairing.PqPeer
 import com.relaypony.session.OutgoingFile
 import com.relaypony.session.Ident
 import com.relaypony.session.SocketTransfer
@@ -80,9 +82,11 @@ class TransferController(context: Context) {
     private val appContext = context.applicationContext
     private val provider = AgeProvider()
     private val identityStore = KeystoreIdentityStore(appContext)
-    private val identity = identityStore.loadOrCreate(provider)
-    /** 5.0: this device's post-quantum identity (PROTOCOL_v4.md section 2). Nothing sends with it yet. */
+    /** 5.0: this device's post-quantum identity (PROTOCOL_v4.md section 2). */
     private val pqIdentity = identityStore.loadOrCreatePq()
+    /** The X25519 identity with the hybrid key attached, so everything this device opens (inbox
+     *  messages, PAIR frames, transfers) may be sealed to either key. */
+    private val identity = provider.withPq(identityStore.loadOrCreate(provider), pqIdentity)
     private val myRecipient = provider.recipientOf(identity)
     private val trustStore = PrefsTrustStore(appContext)
     private val inboxStore = PrefsInboxStore(appContext)
@@ -403,6 +407,41 @@ class TransferController(context: Context) {
         }
     }
 
+    // ---- 5.0: post-quantum key exchange (PROTOCOL_v4.md section 4) ----
+
+    private val pqPeers = PrefsPqPeerStore(appContext, identityStore)
+
+    /** Exchanges hybrid keys with every paired device that answers, new pairs and old ones alike. */
+    val pqExchange: PqExchange = PqExchange(
+        provider = provider,
+        myScalar = myScalar,
+        myHandle = myHandle,
+        pqIdentity = pqIdentity,
+        trust = trustStore,
+        store = pqPeers,
+        send = { peer, payload -> sendPqMessage(peer, payload) },
+    ).apply {
+        onEvent = { trustRevision.intValue++ }
+    }
+
+    /** Whether the pairing with [handle] is post-quantum yet (shown in the paired devices list). */
+    fun isPostQuantum(handle: String): Boolean = pqExchange.isReady(handle)
+
+    /** A key message goes to the peer's inbox on its relay when there is a route and relays are
+     *  allowed, and over the LAN when the peer is in sight. No probe: this runs often. */
+    private fun sendPqMessage(peer: String, payload: ByteArray) {
+        val route = peerRoutes.get(peer)
+        if (!lanOnly.value && route != null) {
+            thread(name = "relaypony-pq-send") { runCatching { relayClient(route.relay).mboxSend(route.inboxId, payload) } }
+        }
+        deliverPairOverLan(peer, payload, probe = false)
+    }
+
+    /** Nudge the exchange with every paired device that isn't post-quantum yet. Throttled per peer. */
+    private fun startPqExchanges() {
+        trustStore.all().forEach { pqExchange.start(it.recipientHandle) }
+    }
+
     val pairing: PairingService = PairingService(
         provider = provider,
         identity = identity,
@@ -424,6 +463,7 @@ class TransferController(context: Context) {
             }
             deliverPairOverLan(peer, payload)
         },
+        pq = pqExchange,
     ).apply {
         onEvent = { ev -> pair.onEvent(ev) }
     }
@@ -446,6 +486,7 @@ class TransferController(context: Context) {
         pinWordCodePeer = { peer ->
             trustStore.pin(peer.handle, peer.name)
             peerRoutes.put(peer.handle, PeerRoute(peer.inboxId, peer.relay))
+            pqExchange.start(peer.handle, force = true)
         },
         onUnpinned = { handle -> afterUnpin(handle) },
         main = main,
@@ -467,6 +508,8 @@ class TransferController(context: Context) {
         }
         wan.onInboxMessage = { plain -> pairing.onSealedPlain(plain) }
         checkRelayFeatures()
+        // Pairs made before 5.0, and any exchange a lost message left unfinished.
+        main.post { startPqExchanges() }
     }
 
     // ---- 4.0: paired-only receive (PROTOCOL_v3.md section 9, plan section 9.2) ----
@@ -617,10 +660,10 @@ class TransferController(context: Context) {
      * a moment after the sheet opened), probe once and try again. Best effort: the relay copy goes
      * out regardless.
      */
-    private fun deliverPairOverLan(peer: String, payload: ByteArray) {
+    private fun deliverPairOverLan(peer: String, payload: ByteArray, probe: Boolean = true) {
         thread(name = "relaypony-pair-lan") {
             var target = peers.toList().firstOrNull { it.recipientHandle == peer && it.pairCapable }
-            if (target == null) {
+            if (target == null && probe) {
                 runCatching {
                     beacon.probe(1500) { p ->
                         main.post { addBeaconPeer(p) }
@@ -749,6 +792,7 @@ class TransferController(context: Context) {
                         passphrase, provider.identityToString(identity), trustStore.all(), out,
                         inboxId = myInboxId, routes = peerRoutes.all(),
                         pqIdentitySecret = pqIdentity.secretString(),
+                        pqPeers = pqPeers.all().mapValues { it.value.encode() },
                     )
                 } ?: error("couldn't open the destination file")
             }
@@ -776,6 +820,12 @@ class TransferController(context: Context) {
                         identityStore.save(imported.identitySecret)
                         // A format 1 backup has no post-quantum identity: this device keeps its own.
                         imported.pqIdentitySecret?.let { identityStore.savePq(it) }
+                        // Pair secrets only make sense with the hybrid key they were made for.
+                        if (imported.pqIdentitySecret != null) {
+                            imported.pqPeers.forEach { (handle, line) ->
+                                runCatching { PqPeer.decode(line) }.getOrNull()?.let { pqPeers.put(handle, it) }
+                            }
+                        }
                         imported.devices.forEach { trustStore.pin(it.recipientHandle, it.name, it.pinnedAtEpochMs) }
                         imported.routes.forEach { (handle, route) -> peerRoutes.put(handle, route) }
                         imported.inboxId?.let { settings.edit().putString("inbox_id", it).apply() }
@@ -1107,6 +1157,12 @@ class TransferController(context: Context) {
         if (peer.recipientHandle == myHandle) return             // that's us (#6); the beacon path filters too
         val existing = peers.indexOfFirst { it.recipientHandle == peer.recipientHandle }
         if (existing >= 0) peers[existing] = peer else peers.add(peer)
+        // A paired device in sight that isn't post-quantum yet: offer it our hybrid key over the
+        // LAN. A 4.x device drops the message; the exchange throttles itself to once a minute.
+        if (peer.pairCapable) main.post {
+            val h = peer.recipientHandle
+            if (trustStore.isPinned(h) && !pqExchange.isReady(h)) pqExchange.start(h)
+        }
     }
 
     /**

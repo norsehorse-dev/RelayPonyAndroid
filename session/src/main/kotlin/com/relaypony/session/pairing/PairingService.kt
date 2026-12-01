@@ -28,6 +28,12 @@ class PairingService(
     private val routes: PeerRouteStore,
     private val mailer: Mailer,
     private val now: () -> Long = System::currentTimeMillis,
+    /**
+     * 5.0: the post-quantum key exchange (PROTOCOL_v4.md section 4). When given, it is started for
+     * every device this service pins, fed every `RPG1` that arrives, and told when a device is
+     * forgotten. Null keeps the 4.x behaviour exactly.
+     */
+    private val pq: PqExchange? = null,
 ) {
     /**
      * Delivers [payload] (a sealed pairing message, raw bytes) to the device [peer]: to [inbox] on
@@ -89,7 +95,10 @@ class PairingService(
         }
         val ack = PairMessages.encodeAck(PairMessages.PairAck(myHandle, req.handle, req.nonceB, accept), myScalar)
         mailer.send(req.handle, req.relay, req.inboxId, PairMessages.seal(provider, req.handle, ack))
-        if (accept) onEvent(Event.Paired(req.handle, req.name))
+        if (accept) {
+            onEvent(Event.Paired(req.handle, req.name))
+            pq?.start(req.handle, force = true)
+        }
     }
 
     /** The scanning side gave up waiting. */
@@ -121,6 +130,7 @@ class PairingService(
                 forget(u.from)
                 onEvent(Event.Unpaired(u.from, pinned.name))
             }
+            PairMessages.Kind.PQ_KEY -> pq?.onMessage(plain)
             else -> return false
         }
         return true
@@ -139,18 +149,21 @@ class PairingService(
         trust.pin(out.qr.recipientHandle, out.qr.deviceName, now())
         routes.put(out.qr.recipientHandle, PeerRoute(out.qr.inboxId, out.qr.relay))
         onEvent(Event.Paired(out.qr.recipientHandle, out.qr.deviceName))
+        pq?.start(out.qr.recipientHandle, force = true)
     }
 
     /**
-     * Feed one PAIR frame accepted by the LAN listener. Only PAIR_REQ, PAIR_ACK and the unpair
-     * notice are honoured on this path; anything else (including an inbox announcement) is dropped,
-     * since the LAN listener accepts connections from anyone on the network. The unpair notice is
-     * tagged under a pair key, so only a paired device can produce one.
+     * Feed one PAIR frame accepted by the LAN listener. Only PAIR_REQ, PAIR_ACK, the unpair notice
+     * and (5.0) the post-quantum key message are honoured on this path; anything else (including an
+     * inbox announcement) is dropped, since the LAN listener accepts connections from anyone on the
+     * network. The unpair notice and the key message are tagged under a pair key, so only a paired
+     * device can produce one.
      */
     fun onLanPair(sealed: ByteArray) {
         val plain = open(sealed) ?: return
         when (PairMessages.kindOf(plain)) {
-            PairMessages.Kind.PAIR_REQUEST, PairMessages.Kind.PAIR_ACK, PairMessages.Kind.UNPAIR -> onSealedPlain(plain)
+            PairMessages.Kind.PAIR_REQUEST, PairMessages.Kind.PAIR_ACK, PairMessages.Kind.UNPAIR,
+            PairMessages.Kind.PQ_KEY -> onSealedPlain(plain)
             else -> Unit
         }
     }
@@ -174,6 +187,7 @@ class PairingService(
     fun forget(peer: String) {
         trust.remove(peer)
         routes.remove(peer)
+        pq?.forget(peer)
     }
 
     /** Open a sealed inbox payload to its plaintext line, or null if it isn't for us. */

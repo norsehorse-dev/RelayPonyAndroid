@@ -4,8 +4,8 @@ Status: draft, Rev 1, December 2026. Normative for RelayPony 5.0 on Android, iOS
 Where this document and code disagree, the shared test vectors win, then this document.
 
 Everything in protocol v3 (PROTOCOL_v3.md) stays as it is unless a section below changes it.
-Sections 2, 3, 8 and 9 are implemented and pinned by vectors. Sections 4 to 7 are the agreed
-design and become normative as each lands; until then their message layouts may still change.
+Sections 2 to 5, 8 and 9 are implemented. Sections 6 and 7 are the agreed design and become
+normative as they land; until then their message layouts may still change.
 
 ---
 
@@ -73,41 +73,76 @@ holds. The `info` strings:
 A key from one `info` is never used for another purpose. The v3 family `K(info)` is still used for
 4.x peers, and to authenticate the key message itself.
 
-## 4. The key message, RPG1 (design)
+## 4. The key message, RPG1
 
 One message carries the hybrid keys and the two encapsulations, for new pairs, word-code pairs and
 pairs made on 4.x alike.
 
 ```
-body = "RPG1|" from "|" to "|" b64u(pqPublicKey of from) "|" b64u(ct) "|" atMs "|" confirm
+body = "RPG1|" from "|" to "|" b64u(pqPublicKey of from) "|" b64u(ct) "|" atMs "|" confirm "|" state
 tag  = HMAC(K("relaypony/pq/key/v1"), body)
 msg  = age_seal(to, body "|" hex(tag))
 ```
 
-- `ct` is an encapsulation to the receiver's hybrid key, or empty when the sender does not know
-  that key yet (an offer). `confirm` is empty until the sender holds `pairSecret`, then
+- `ct` is the sender's encapsulation to the receiver's hybrid key, or empty when the sender does
+  not know that key yet (an offer). A sender makes one encapsulation per peer key and re-sends the
+  same one.
+- `confirm` is empty until the sender holds `pairSecret`, then
   `hex(HMAC(K5("relaypony/pq/confirm/v1"), from "|" to))`.
+- `state` is `1` when the sender has verified the receiver's confirm, else `0`.
+- `atMs` is the sender's clock in ms, and never goes down from one message to the next for the same
+  peer (a sender whose clock stepped back uses its last value plus one).
 - `age_seal` is to the receiver's hybrid key once the sender has it, otherwise to the `age1` handle.
 - The tag is under the v3 family. Authentication only has to hold at the moment of the exchange;
   what a later quantum computer threatens is confidentiality, and the encapsulations are
   post-quantum. A forged `RPG1` cannot yield a `K5` tag, because the forger cannot learn the secret
-  the honest side encapsulated to the pinned hybrid key.
-- Delivered like the v3 pairing messages: the peer's inbox on its relay, and a LAN `PAIR` frame
-  (0x08) when the peer is discovered. `RPG1` joins `RPQ1`, `RPA1` and `RPU1` on the PAIR listener's
-  allow-list, for the reason `RPU1` is there: only a paired device can produce the tag.
-- Sent when a device is pinned, on launch for each paired device with no pair secret, and when
-  such a device is discovered or signals. Messages are idempotent.
-- A 4.x device does not know the `RPG1` prefix and drops the message.
+  the honest side encapsulated to the pinned hybrid key. The most a forger gets is a re-key.
 
-Sizes, measured: an `RPG1` with key, ct and confirm is 3392 bytes of plaintext, 5051 bytes sealed
-and 6736 characters as a relay blob. Both carriers cap at 16384.
+### 4.1 Receiving
 
-## 5. Discovery (design)
+The receiver drops the message unless `to` is its own handle, `from` is pinned, the tag verifies,
+the hybrid key is well formed, and `atMs` is later than the last one it accepted from `from`.
+Then, in order:
 
-A device that speaks v4 adds `pq=1` to its mDNS TXT record and sets bit 1 (0x02) of the beacon
-ANNOUNCE flags byte. They are a hint for when to start an `RPG1` exchange and are never a trust
-decision. The hybrid key itself never appears in discovery or in the pairing QR; it only travels
-inside sealed messages. The QR (`RP2`), the pairing messages and word-code pairing are unchanged.
+1. A hybrid key different from the one on record means the peer was restored or reinstalled: the
+   record is cleared and the exchange starts over with the new key.
+2. With a `ct`: decapsulate it. A secret different from the one on record replaces it and clears
+   "confirmed". Without a `ct` (an offer): the peer holds no encapsulation for this device, so any
+   secret kept from an earlier one is discarded and "confirmed" is cleared.
+3. If this device has no encapsulation for the peer's key yet, it makes one.
+4. If it now holds both secrets and the message's `confirm` verifies, the peer is confirmed and the
+   pair is post-quantum.
+5. If the message's `state` is `0`, it answers with its own current message. A `state` of `1`
+   needs no answer.
+
+Starting from nothing this takes four messages: offer, key, key with confirm, key with confirm and
+state 1. Both sides starting at once, a lost message, or one side losing its record all converge
+the same way, because every message carries the sender's whole state.
+
+### 4.2 Sending
+
+A device sends its current message when it pins a device, at launch for each paired device that is
+not post-quantum yet, and when such a device is discovered on the LAN (at most once a minute per
+peer). Nothing is sent to a pair that is already post-quantum.
+
+Delivery is the same two routes as the v3 pairing messages: the peer's inbox on its relay, and a
+LAN `PAIR` frame (0x08) to a discovered peer that advertises `pr=1`. `RPG1` joins `RPQ1`, `RPA1`
+and `RPU1` on the PAIR listener's allow-list, for the reason `RPU1` is there: only a paired device
+can produce the tag. With local network only on, the LAN route is the only one.
+
+A 4.x device opens the message, does not know the `RPG1` prefix and drops it. Nothing comes back,
+and the pair stays on the v3 forms.
+
+Sizes, measured: an `RPG1` with key, ct and confirm is about 3.4 KB of plaintext, 5.1 KB sealed and
+6.7 KB as a relay blob. Both carriers cap at 16384.
+
+## 5. Discovery
+
+Unchanged. Discovery, the pairing QR (`RP2`), the pairing messages and word-code pairing are
+exactly as in v3, and the hybrid key never appears in any of them; it only travels inside sealed
+key messages. A device learns that a peer speaks v4 by getting an `RPG1` back from it. (Rev 1 of
+this document planned a `pq=1` TXT key and a beacon flag as a hint. They were dropped: a key
+message sent to a 4.x device is harmless, and the hint added a wire change for nothing.)
 
 ## 6. Using the pair secret (design)
 

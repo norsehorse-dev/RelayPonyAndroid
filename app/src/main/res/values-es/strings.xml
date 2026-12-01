@@ -288,6 +288,8 @@
     <string name="send_pair_peer">Emparejar</string>
     <string name="pair_unpaired_by">%1$s se desemparejó de este dispositivo. Para volver a enviarse archivos, vuelve a emparejarlos.</string>
     <string name="set_paired_header">Dispositivos emparejados</string>
+    <string name="set_paired_pq">Emparejamiento poscuántico</string>
+    <string name="set_paired_not_pq">Aún no es poscuántico. Cambia solo cuando ambos dispositivos tengan RelayPony 5.</string>
     <string name="set_paired_empty">Aún no hay dispositivos emparejados. Toca el icono de emparejar arriba para añadir uno.</string>
     <string name="set_paired_remove">Desemparejar</string>
     <string name="set_unpair_title">¿Desemparejar %1$s?</string>

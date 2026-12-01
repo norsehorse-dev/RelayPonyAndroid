@@ -2,6 +2,8 @@ package com.relaypony.crypto
 
 import com.agepony.core.bech32.Bech32
 import com.agepony.core.crypto.HKDF
+import com.agepony.core.crypto.HpkeMlkem768X25519
+import com.agepony.core.crypto.MLKEM768
 import com.agepony.core.crypto.X25519Crypto
 import com.agepony.core.recipients.HybridIdentity
 import java.security.MessageDigest
@@ -19,6 +21,9 @@ class PqIdentity private constructor(internal val hybrid: HybridIdentity) {
 
     /** The 1216-byte hybrid public key. */
     val publicKey: ByteArray get() = hybrid.publicKey
+
+    /** The raw KEM key behind the same seed, for [PqPair.decap]. */
+    internal val kemKey: HpkeMlkem768X25519.PrivateKey by lazy { HpkeMlkem768X25519.PrivateKey(hybrid.seed) }
 
     /** The `AGE-SECRET-KEY-PQ-1...` string, for secure persistence and backups. */
     fun secretString(): String = hybrid.toBech32()
@@ -48,6 +53,29 @@ object PqPair {
     const val SIGNAL_MAC_INFO = "relaypony/signal/mac/v2"
     const val PEERKEY_INFO = "relaypony/ponydirect/peerkey/v2"
     const val CONFIRM_INFO = "relaypony/pq/confirm/v1"
+
+    /** v3-family info for the key message tag (section 4): `K("relaypony/pq/key/v1")`, X25519 only. */
+    const val KEY_MSG_INFO = "relaypony/pq/key/v1"
+
+    /** Size of one encapsulation to a hybrid key. */
+    const val CT_BYTES = 1120
+
+    /** True if [pqPublicKey] is a well-formed hybrid public key (size, and FIPS 203's key check). */
+    fun isValidPublicKey(pqPublicKey: ByteArray): Boolean =
+        pqPublicKey.size == PqIdentity.PUBLIC_KEY_BYTES &&
+            MLKEM768.isValidEncapsulationKey(pqPublicKey.copyOfRange(0, MLKEM768.ENCAPS_KEY_SIZE))
+
+    /** Encapsulate to a peer's hybrid public key. Returns (shared secret 32 bytes, ciphertext 1120 bytes). */
+    fun encap(peerPqPublicKey: ByteArray): Pair<ByteArray, ByteArray> {
+        require(isValidPublicKey(peerPqPublicKey)) { "not a hybrid public key" }
+        return HpkeMlkem768X25519.encap(peerPqPublicKey)
+    }
+
+    /** Open an encapsulation made to [identity]'s public key. Returns the 32-byte shared secret. */
+    fun decap(identity: PqIdentity, ct: ByteArray): ByteArray {
+        require(ct.size == CT_BYTES) { "encapsulation must be $CT_BYTES bytes, got ${ct.size}" }
+        return HpkeMlkem768X25519.decap(identity.kemKey, ct)
+    }
 
     private val ZERO = byteArrayOf(0)
     private fun utf8(s: String) = s.toByteArray(Charsets.UTF_8)

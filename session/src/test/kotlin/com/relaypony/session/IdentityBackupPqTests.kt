@@ -4,6 +4,7 @@ import com.agepony.core.Age
 import com.agepony.core.recipients.ScryptRecipient
 import com.relaypony.crypto.PqIdentity
 import com.relaypony.session.pairing.PinnedDevice
+import com.relaypony.session.pairing.PqPeer
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -53,12 +54,28 @@ class IdentityBackupPqTests {
     }
 
     @Test
+    fun eachPairsPostQuantumStateSurvives_andAnUnreadableOneIsDropped() {
+        val pq = PqIdentity.fromSeed(ByteArray(32) { (it + 3).toByte() })
+        val other = "age1p4uevq8kl7hw9cfpu6u00gzace58fdgakvgz6rt377v6p895c3ss5ae3ad"
+        val record = PqPeer(ssOut = ByteArray(32) { 1 }, ssIn = ByteArray(32) { 2 }, confirmed = true, sentAtMs = 5, lastAtMs = 6).encode()
+        val out = ByteArrayOutputStream()
+        IdentityBackup.export(
+            "pw", secret, listOf(PinnedDevice(handle, "Tablet", 1L), PinnedDevice(other, "Laptop", 2L)), out,
+            pqIdentitySecret = pq.secretString(), pqPeers = mapOf(handle to record, other to "not a record"),
+        )
+        val back = IdentityBackup.import("pw", ByteArrayInputStream(out.toByteArray()))
+        assertEquals(mapOf(handle to record), back.pqPeers)
+        assertEquals(2, back.devices.size)
+    }
+
+    @Test
     fun aFormatOneBackupImportsWithNoPostQuantumIdentity() {
         // Exactly what 4.x wrote: version 1 and no pqIdentity field.
         val v1 = """{"version":1,"identity":"$secret","devices":[{"handle":"$handle","name":"Tablet","pinnedAtEpochMs":1}]}"""
         val back = IdentityBackup.import("pw", ByteArrayInputStream(scrypt(v1)))
         assertEquals(secret, back.identitySecret)
         assertNull(back.pqIdentitySecret)
+        assertEquals(emptyMap<String, String>(), back.pqPeers)
         assertEquals(handle, back.devices.single().recipientHandle)
     }
 

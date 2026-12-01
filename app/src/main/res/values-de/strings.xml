@@ -288,6 +288,8 @@
     <string name="send_pair_peer">Koppeln</string>
     <string name="pair_unpaired_by">%1$s hat die Kopplung mit diesem Gerät aufgehoben. Um euch wieder gegenseitig zu senden, koppelt erneut.</string>
     <string name="set_paired_header">Gekoppelte Geräte</string>
+    <string name="set_paired_pq">Post-Quanten-Kopplung</string>
+    <string name="set_paired_not_pq">Noch nicht post-quantensicher. Das ändert sich von selbst, sobald beide Geräte RelayPony 5 haben.</string>
     <string name="set_paired_empty">Noch keine gekoppelten Geräte. Tippe oben auf das Koppeln-Symbol, um eines hinzuzufügen.</string>
     <string name="set_paired_remove">Entkoppeln</string>
     <string name="set_unpair_title">%1$s entkoppeln?</string>

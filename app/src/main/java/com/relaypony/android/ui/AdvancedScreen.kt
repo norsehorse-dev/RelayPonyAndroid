@@ -334,6 +334,13 @@ private fun PairedDevicesSection(controller: TransferController) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    Text(
+                        stringResource(
+                            if (controller.isPostQuantum(device.recipientHandle)) R.string.set_paired_pq
+                            else R.string.set_paired_not_pq
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
                 Box {
                     IconButton(onClick = { menuFor = device.recipientHandle }) {

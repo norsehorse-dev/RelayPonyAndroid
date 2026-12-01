@@ -288,6 +288,8 @@
     <string name="send_pair_peer">ペア設定</string>
     <string name="pair_unpaired_by">%1$s がこのデバイスとのペア設定を解除しました。再び互いに送信するには、もう一度ペア設定してください。</string>
     <string name="set_paired_header">ペア設定済みのデバイス</string>
+    <string name="set_paired_pq">耐量子ペアリング</string>
+    <string name="set_paired_not_pq">まだ耐量子ではありません。両方のデバイスが RelayPony 5 になると自動で切り替わります。</string>
     <string name="set_paired_empty">ペア設定済みのデバイスはまだありません。上部のペアアイコンをタップして追加してください。</string>
     <string name="set_paired_remove">ペア設定を解除</string>
     <string name="set_unpair_title">%1$s とのペア設定を解除しますか？</string>

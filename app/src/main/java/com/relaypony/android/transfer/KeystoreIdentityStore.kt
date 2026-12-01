@@ -59,6 +59,13 @@ class KeystoreIdentityStore(context: Context) {
         prefs.edit().putString(KEY_PQ_CT, encrypt(secret.trim())).apply()
     }
 
+    /** Encrypt [plain] with the Keystore key, for other stores that keep secrets (per-peer
+     *  post-quantum state). The result is only readable by [open] on this device. */
+    fun seal(plain: String): String = encrypt(plain)
+
+    /** Inverse of [seal]. Throws if [stored] wasn't produced by it on this device. */
+    fun open(stored: String): String = decrypt(stored)
+
     private fun secretKey(): SecretKey {
         val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
         (ks.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }

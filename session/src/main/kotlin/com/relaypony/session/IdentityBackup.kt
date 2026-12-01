@@ -7,6 +7,7 @@ import com.relaypony.crypto.PqIdentity
 import com.relaypony.session.pairing.InboxIds
 import com.relaypony.session.pairing.PeerRoute
 import com.relaypony.session.pairing.PinnedDevice
+import com.relaypony.session.pairing.PqPeer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.ByteArrayInputStream
@@ -68,6 +69,8 @@ object IdentityBackup {
         // 4.0: where to reach this paired device on the relay. Optional, as above.
         val inboxId: String? = null,
         val relay: String? = null,
+        // 5.0: this pair's post-quantum key exchange state (a PqPeer line). Optional, as above.
+        val pq: String? = null,
     )
 
     /** The decoded contents of a backup, ready for a controller to apply. */
@@ -78,6 +81,8 @@ object IdentityBackup {
         val routes: Map<String, PeerRoute> = emptyMap(),
         /** 5.0: the post-quantum identity, or null when the backup has none or it doesn't parse. */
         val pqIdentitySecret: String? = null,
+        /** 5.0: each paired device's post-quantum state, as [com.relaypony.session.pairing.PqPeer] lines. */
+        val pqPeers: Map<String, String> = emptyMap(),
     )
 
     private fun routesOf(devs: List<Dev>): Map<String, PeerRoute> =
@@ -128,12 +133,13 @@ object IdentityBackup {
         inboxId: String? = null,
         routes: Map<String, PeerRoute> = emptyMap(),
         pqIdentitySecret: String? = null,
+        pqPeers: Map<String, String> = emptyMap(),
     ) {
         val envelope = Envelope(
             identity = identitySecret,
             devices = devices.map {
                 val r = routes[it.recipientHandle]
-                Dev(it.recipientHandle, it.name, it.pinnedAtEpochMs, r?.inboxId, r?.relay)
+                Dev(it.recipientHandle, it.name, it.pinnedAtEpochMs, r?.inboxId, r?.relay, pqPeers[it.recipientHandle])
             },
             inboxId = inboxId,
             pqIdentity = pqIdentitySecret,
@@ -162,6 +168,9 @@ object IdentityBackup {
             envelope.inboxId?.takeIf { InboxIds.isValid(it) },
             routesOf(envelope.devices),
             envelope.pqIdentity?.trim()?.takeIf { runCatching { PqIdentity.fromString(it) }.isSuccess },
+            envelope.devices.mapNotNull { d ->
+                d.pq?.takeIf { runCatching { PqPeer.decode(it) }.isSuccess }?.let { d.handle to it }
+            }.toMap(),
         )
     }
 }

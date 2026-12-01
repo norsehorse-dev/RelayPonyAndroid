@@ -1,6 +1,9 @@
 package com.relaypony.crypto
 
 import com.agepony.core.Age
+import com.agepony.core.recipients.AgeRecipient
+import com.agepony.core.recipients.HybridIdentity
+import com.agepony.core.recipients.HybridRecipient
 import com.agepony.core.recipients.X25519Identity
 import com.agepony.core.recipients.X25519Recipient
 import java.io.InputStream
@@ -37,7 +40,6 @@ class AgeProvider : CryptoProvider {
     ) {
         require(to.isNotEmpty()) { "must have at least one recipient" }
         val recipients = to.map { it.asAge().recipient }
-        // List<X25519Recipient> satisfies List<AgeRecipient> by covariance.
         Age.encryptStream(source, recipients, sink)
     }
 
@@ -46,7 +48,9 @@ class AgeProvider : CryptoProvider {
         source: InputStream,
         sink: OutputStream,
     ): VerifiedSender? {
-        Age.decryptStream(source, listOf(identity.asAge().identity), sink)
+        // 5.0: an identity that carries the device's hybrid key opens files sealed to either key.
+        val handle = identity.asAge()
+        Age.decryptStream(source, listOfNotNull(handle.identity, handle.pq), sink)
         return null   // age has no signatures
     }
 
@@ -67,9 +71,29 @@ class AgeProvider : CryptoProvider {
     fun recipientOf(identity: Identity): Recipient =
         AgeRecipientHandle(X25519Recipient(identity.asAge().publicKey))
 
-    /** Encode a recipient as the QR payload bytes (inverse of [recipientFromQr] in Phase 1). */
-    fun recipientToQr(recipient: Recipient): ByteArray =
-        recipient.asAge().recipient.toBech32().toByteArray(Charsets.UTF_8)
+    /** Encode a recipient as the QR payload bytes (inverse of [recipientFromQr] in Phase 1).
+     *  Only an age1 (X25519) recipient has a handle; a hybrid recipient is rejected. */
+    fun recipientToQr(recipient: Recipient): ByteArray {
+        val x25519 = recipient.asAge().recipient as? X25519Recipient
+            ?: throw IllegalArgumentException("only an age1 recipient has a handle")
+        return x25519.toBech32().toByteArray(Charsets.UTF_8)
+    }
+
+    // --- 5.0: the post-quantum key (PROTOCOL_v4.md section 2) ---
+
+    /**
+     * [identity] with this device's hybrid key attached, so [decryptStream] opens files sealed to
+     * the age1 handle and files sealed to the hybrid key alike. Everything else about the identity
+     * (its handle, its scalar, its secret string) is unchanged.
+     */
+    fun withPq(identity: Identity, pq: PqIdentity): Identity =
+        AgeIdentityHandle(identity.asAge().identity, pq.hybrid)
+
+    /** A recipient for a peer's 1216-byte hybrid public key. A file sealed to it is post-quantum. */
+    fun pqRecipient(pqPublicKey: ByteArray): Recipient {
+        require(PqPair.isValidPublicKey(pqPublicKey)) { "not a hybrid public key" }
+        return AgeRecipientHandle(HybridRecipient(pqPublicKey))
+    }
 
     /** Serialize a local identity to its AGE-SECRET-KEY string, for secure persistence. */
     fun identityToString(identity: Identity): String =
@@ -92,10 +116,13 @@ class AgeProvider : CryptoProvider {
     }
 }
 
-/** age recipient handle: wraps an AgePony [X25519Recipient]. */
-class AgeRecipientHandle internal constructor(internal val recipient: X25519Recipient) : Recipient
+/** age recipient handle: wraps an AgePony recipient, X25519 or (5.0) hybrid. */
+class AgeRecipientHandle internal constructor(internal val recipient: AgeRecipient) : Recipient
 
-/** age identity handle: wraps an AgePony [X25519Identity]. */
-class AgeIdentityHandle internal constructor(internal val identity: X25519Identity) : Identity {
+/** age identity handle: wraps an AgePony [X25519Identity], and (5.0) the device's hybrid identity. */
+class AgeIdentityHandle internal constructor(
+    internal val identity: X25519Identity,
+    internal val pq: HybridIdentity? = null,
+) : Identity {
     internal val publicKey: ByteArray get() = identity.publicKey
 }
