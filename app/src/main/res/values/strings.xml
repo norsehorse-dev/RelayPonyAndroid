@@ -181,6 +181,9 @@
     <string name="set_more_vaultpony_d">Encrypted vault for your files</string>
     <string name="set_more_passpony_d">Password manager</string>
     <string name="set_more_scrubpony_d">Strip metadata from your files</string>
+    <string name="set_more_hashpony_d">Check and create file hashes</string>
+    <string name="set_more_stegpony_d">Hide messages in photos and text</string>
+    <string name="set_more_tappony_d">Scan an NFC tag, send a webhook</string>
     <string name="set_more_family_t">See the full pony family</string>
     <string name="set_more_family_d">Every NorseHorse app in one place</string>
     <string name="set_more_appsrc_t">App source on GitHub</string>
@@ -206,6 +209,7 @@
     <string name="set_relay_reset">Reset</string>
     <string name="set_relay_saved">Relay server saved.</string>
     <string name="set_relay_reset_done">Relay server reset to default.</string>
+    <string name="set_relay_change_warning">Changing the relay cuts off internet transfers with devices you\'ve already paired. Pair them again afterwards. Nearby transfers keep working.</string>
     <string name="set_relay_selfhost_t">How to self-host</string>
     <string name="set_relay_selfhost_d">Run your own relay in a few commands</string>
     <string name="set_relay_repo_t">Relay server on GitHub</string>
@@ -241,6 +245,9 @@
     <string name="set_more_vaultpony" translatable="false">VaultPony</string>
     <string name="set_more_passpony" translatable="false">PassPony</string>
     <string name="set_more_scrubpony" translatable="false">ScrubPony</string>
+    <string name="set_more_hashpony" translatable="false">HashPony</string>
+    <string name="set_more_stegpony" translatable="false">StegPony</string>
+    <string name="set_more_tappony" translatable="false">TapPony</string>
 
     <!-- 4.0 pair sheet (P2) -->
     <string name="pair_title">Pair a device</string>

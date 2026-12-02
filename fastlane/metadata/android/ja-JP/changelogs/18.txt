@@ -1,0 +1,4 @@
+RelayPony 5.0.1
+
+• 詳細設定に、リレーサーバーを変更するとデバイスのペア設定をやり直す必要があるという注意を追加
+• 「NorseHorse の他の作品」に HashPony、StegPony、TapPony を追加

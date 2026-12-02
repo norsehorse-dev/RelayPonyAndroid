@@ -1,0 +1,4 @@
+RelayPony 5.0.1
+
+• Avancé prévient désormais que changer de serveur relais oblige à associer de nouveau tes appareils
+• Plus de NorseHorse liste HashPony, StegPony et TapPony

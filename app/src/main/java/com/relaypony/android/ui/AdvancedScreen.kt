@@ -165,6 +165,11 @@ fun AdvancedScreen(controller: TransferController) {
                 controller.showNotice(context.getString(R.string.set_relay_reset_done))
             }) { Text(stringResource(R.string.set_relay_reset)) }
         }
+        Text(
+            stringResource(R.string.set_relay_change_warning),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
         LinkRow(stringResource(R.string.set_relay_selfhost_t), stringResource(R.string.set_relay_selfhost_d)) { openUrl(AppLinks.SELF_HOST) }
         LinkRow(stringResource(R.string.set_relay_repo_t), stringResource(R.string.set_relay_repo_d)) { openUrl(AppLinks.RELAY_REPO) }
 

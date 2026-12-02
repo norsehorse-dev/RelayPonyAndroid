@@ -154,6 +154,9 @@
     <string name="set_more_vaultpony_d">Verschlüsselter Tresor für deine Dateien</string>
     <string name="set_more_passpony_d">Passwort-Manager</string>
     <string name="set_more_scrubpony_d">Metadaten aus deinen Dateien entfernen</string>
+    <string name="set_more_hashpony_d">Datei-Hashes prüfen und erstellen</string>
+    <string name="set_more_stegpony_d">Nachrichten in Fotos und Text verstecken</string>
+    <string name="set_more_tappony_d">NFC-Tag scannen, Webhook senden</string>
     <string name="set_more_family_t">Die ganze Pony-Familie ansehen</string>
     <string name="set_more_family_d">Alle NorseHorse-Apps an einem Ort</string>
     <string name="set_more_appsrc_t">App-Quellcode auf GitHub</string>
@@ -179,6 +182,7 @@
     <string name="set_relay_reset">Zurücksetzen</string>
     <string name="set_relay_saved">Relay-Server gespeichert.</string>
     <string name="set_relay_reset_done">Relay-Server auf Standard zurückgesetzt.</string>
+    <string name="set_relay_change_warning">Wenn du den Relay änderst, funktionieren Internet-Übertragungen mit bereits gekoppelten Geräten nicht mehr. Kopple sie danach erneut. Übertragungen in der Nähe funktionieren weiter.</string>
     <string name="set_relay_selfhost_t">Selbst hosten</string>
     <string name="set_relay_selfhost_d">Betreibe deinen eigenen Relay mit wenigen Befehlen</string>
     <string name="set_relay_repo_t">Relay-Server auf GitHub</string>

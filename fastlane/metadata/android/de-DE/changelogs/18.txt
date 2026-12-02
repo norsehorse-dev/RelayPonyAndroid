@@ -1,0 +1,4 @@
+RelayPony 5.0.1
+
+• Erweitert weist jetzt darauf hin, dass du deine Geräte nach einem Wechsel des Relay-Servers erneut koppeln musst
+• Mehr von NorseHorse führt jetzt HashPony, StegPony und TapPony auf

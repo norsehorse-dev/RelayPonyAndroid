@@ -154,6 +154,9 @@
     <string name="set_more_vaultpony_d">Bóveda cifrada para tus archivos</string>
     <string name="set_more_passpony_d">Gestor de contraseñas</string>
     <string name="set_more_scrubpony_d">Elimina los metadatos de tus archivos</string>
+    <string name="set_more_hashpony_d">Comprueba y crea hashes de archivos</string>
+    <string name="set_more_stegpony_d">Oculta mensajes en fotos y texto</string>
+    <string name="set_more_tappony_d">Escanea una etiqueta NFC y envía un webhook</string>
     <string name="set_more_family_t">Ver toda la familia pony</string>
     <string name="set_more_family_d">Todas las apps de NorseHorse en un solo lugar</string>
     <string name="set_more_appsrc_t">Código de la app en GitHub</string>
@@ -179,6 +182,7 @@
     <string name="set_relay_reset">Restablecer</string>
     <string name="set_relay_saved">Servidor de retransmisión guardado.</string>
     <string name="set_relay_reset_done">Servidor de retransmisión restablecido al valor predeterminado.</string>
+    <string name="set_relay_change_warning">Cambiar el relay corta las transferencias por internet con los dispositivos que ya emparejaste. Vuelve a emparejarlos después. Las transferencias cercanas siguen funcionando.</string>
     <string name="set_relay_selfhost_t">Cómo alojarlo tú mismo</string>
     <string name="set_relay_selfhost_d">Ejecuta tu propio relay con unos pocos comandos</string>
     <string name="set_relay_repo_t">Servidor de retransmisión en GitHub</string>

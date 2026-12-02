@@ -154,6 +154,9 @@
     <string name="set_more_vaultpony_d">ファイル用の暗号化された保管庫</string>
     <string name="set_more_passpony_d">パスワードマネージャー</string>
     <string name="set_more_scrubpony_d">ファイルからメタデータを除去</string>
+    <string name="set_more_hashpony_d">ファイルのハッシュを確認・作成</string>
+    <string name="set_more_stegpony_d">写真やテキストにメッセージを隠す</string>
+    <string name="set_more_tappony_d">NFCタグをスキャンしてWebhookを送信</string>
     <string name="set_more_family_t">ポニーファミリー全体を見る</string>
     <string name="set_more_family_d">NorseHorse のすべてのアプリを一か所で</string>
     <string name="set_more_appsrc_t">GitHub のアプリソース</string>
@@ -179,6 +182,7 @@
     <string name="set_relay_reset">リセット</string>
     <string name="set_relay_saved">リレーサーバーを保存しました。</string>
     <string name="set_relay_reset_done">リレーサーバーをデフォルトに戻しました。</string>
+    <string name="set_relay_change_warning">リレーを変更すると、ペア設定済みのデバイスとのインターネット経由の転送ができなくなります。変更後にもう一度ペア設定してください。近くのデバイスとの転送はそのまま使えます。</string>
     <string name="set_relay_selfhost_t">セルフホストの方法</string>
     <string name="set_relay_selfhost_d">数個のコマンドで自分のリレーを実行</string>
     <string name="set_relay_repo_t">GitHub のリレーサーバー</string>

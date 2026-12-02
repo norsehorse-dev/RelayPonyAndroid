@@ -12,6 +12,9 @@ object AppLinks {
     const val VAULTPONY = "https://vaultpony.app"
     const val PASSPONY = "https://passpony.app"
     const val SCRUBPONY = "https://scrubpony.app"
+    const val HASHPONY = "https://hashpony.app"
+    const val STEGPONY = "https://stegpony.app"
+    const val TAPPONY = "https://tappony.app"
 
     // Open source
     const val REPO = "https://github.com/norsehorse-dev/RelayPonyAndroid"

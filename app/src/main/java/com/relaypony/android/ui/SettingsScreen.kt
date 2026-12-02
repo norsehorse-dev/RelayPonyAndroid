@@ -230,6 +230,9 @@ fun SettingsScreen(controller: TransferController, onAdvanced: () -> Unit) {
         LinkRow(stringResource(R.string.set_more_vaultpony), stringResource(R.string.set_more_vaultpony_d)) { openUrl(AppLinks.VAULTPONY) }
         LinkRow(stringResource(R.string.set_more_passpony), stringResource(R.string.set_more_passpony_d)) { openUrl(AppLinks.PASSPONY) }
         LinkRow(stringResource(R.string.set_more_scrubpony), stringResource(R.string.set_more_scrubpony_d)) { openUrl(AppLinks.SCRUBPONY) }
+        LinkRow(stringResource(R.string.set_more_hashpony), stringResource(R.string.set_more_hashpony_d)) { openUrl(AppLinks.HASHPONY) }
+        LinkRow(stringResource(R.string.set_more_stegpony), stringResource(R.string.set_more_stegpony_d)) { openUrl(AppLinks.STEGPONY) }
+        LinkRow(stringResource(R.string.set_more_tappony), stringResource(R.string.set_more_tappony_d)) { openUrl(AppLinks.TAPPONY) }
         LinkRow(stringResource(R.string.set_more_family_t), stringResource(R.string.set_more_family_d)) { openUrl(AppLinks.PONY_FAMILY) }
         LinkRow(stringResource(R.string.set_more_appsrc_t), stringResource(R.string.set_more_appsrc_d)) { openUrl(AppLinks.REPO) }
         LinkRow(stringResource(R.string.set_more_core_t), stringResource(R.string.set_more_core_d)) { openUrl(AppLinks.CORE_REPO) }

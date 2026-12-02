@@ -150,6 +150,9 @@
     <string name="set_more_vaultpony_d">आपकी फ़ाइलों के लिए एन्क्रिप्टेड वॉल्ट</string>
     <string name="set_more_passpony_d">पासवर्ड प्रबंधक</string>
     <string name="set_more_scrubpony_d">अपनी फ़ाइलों से मेटाडेटा हटाएँ</string>
+    <string name="set_more_hashpony_d">फ़ाइल हैश जाँचें और बनाएँ</string>
+    <string name="set_more_stegpony_d">फ़ोटो और टेक्स्ट में संदेश छिपाएँ</string>
+    <string name="set_more_tappony_d">NFC टैग स्कैन करें, वेबहुक भेजें</string>
     <string name="set_more_family_t">पूरा पोनी परिवार देखें</string>
     <string name="set_more_family_d">एक ही जगह हर NorseHorse ऐप</string>
     <string name="set_more_appsrc_t">GitHub पर ऐप स्रोत</string>
@@ -175,6 +178,7 @@
     <string name="set_relay_reset">रीसेट करें</string>
     <string name="set_relay_saved">रिले सर्वर सहेजा गया।</string>
     <string name="set_relay_reset_done">रिले सर्वर डिफ़ॉल्ट पर रीसेट किया गया।</string>
+    <string name="set_relay_change_warning">रिले बदलने पर पहले से युग्मित डिवाइस के साथ इंटरनेट ट्रांसफ़र बंद हो जाते हैं। इसके बाद उन्हें दोबारा युग्मित करें। आस-पास के ट्रांसफ़र चलते रहते हैं।</string>
     <string name="set_relay_selfhost_t">स्वयं होस्ट कैसे करें</string>
     <string name="set_relay_selfhost_d">कुछ कमांड में अपना खुद का रिले चलाएँ</string>
     <string name="set_relay_repo_t">GitHub पर रिले सर्वर</string>

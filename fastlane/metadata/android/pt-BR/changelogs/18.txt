@@ -1,0 +1,4 @@
+RelayPony 5.0.1
+
+• Avançado agora avisa que trocar o servidor de retransmissão exige parear seus dispositivos de novo
+• Mais da NorseHorse lista HashPony, StegPony e TapPony

@@ -1,0 +1,4 @@
+RelayPony 5.0.1
+
+• Advanced now warns that changing the relay server means pairing your devices again
+• More from NorseHorse lists HashPony, StegPony and TapPony
