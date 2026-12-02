@@ -4,8 +4,8 @@ Status: draft, Rev 1, December 2026. Normative for RelayPony 5.0 on Android, iOS
 Where this document and code disagree, the shared test vectors win, then this document.
 
 Everything in protocol v3 (PROTOCOL_v3.md) stays as it is unless a section below changes it.
-All sections are implemented on Android and iOS. The removals in section 7.1 are implemented on
-Android; iOS and Desktop follow before release.
+All sections, including the removals in section 7.1, are implemented on Android and iOS. Desktop
+follows before release.
 
 ---
 
