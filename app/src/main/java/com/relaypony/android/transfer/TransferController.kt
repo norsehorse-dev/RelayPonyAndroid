@@ -571,7 +571,17 @@ class TransferController(context: Context) {
         main = main,
         lanOnly = { lanOnly.value },
     ).apply {
-        onPairAndSend = { handle -> sendToDevices(listOf(handle)) }
+        onPairAndSend = { handle ->
+            // The key exchange with a device paired a moment ago has only just started. Give it a
+            // few seconds, so the first send to a 5.0 device is already post-quantum. A 4.x device
+            // never answers, and the wait simply runs out.
+            pqExchange.start(handle, force = true)
+            thread(name = "relaypony-pair-send-wait") {
+                val deadline = System.currentTimeMillis() + PAIR_SEND_PQ_WAIT_MS
+                while (pqExchange.mode(handle) != PqMode.READY && System.currentTimeMillis() < deadline) Thread.sleep(150)
+                main.post { sendToDevices(listOf(handle)) }
+            }
+        }
     }
 
     init {
@@ -2070,6 +2080,8 @@ class TransferController(context: Context) {
         private const val KEY_REQUIRE_PQ = "require_pq"
         /** How long a LAN send waits for an unfinished key exchange before failing. */
         private const val PQ_WAIT_MS = 4_000L
+        /** How long pair-and-send waits for the new pair's key exchange before sending anyway. */
+        private const val PAIR_SEND_PQ_WAIT_MS = 3_000L
         /** REFUSE reason: this device only takes post-quantum transfers from that sender. */
         private const val REFUSE_PQ = "pq"
         private const val TAG_MEMORY_MS = 20 * 60 * 1000L
