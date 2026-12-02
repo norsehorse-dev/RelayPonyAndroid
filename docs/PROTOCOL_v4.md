@@ -4,8 +4,7 @@ Status: draft, Rev 1, December 2026. Normative for RelayPony 5.0 on Android, iOS
 Where this document and code disagree, the shared test vectors win, then this document.
 
 Everything in protocol v3 (PROTOCOL_v3.md) stays as it is unless a section below changes it.
-Sections 2 to 5, 8 and 9 are implemented. Sections 6 and 7 are the agreed design and become
-normative as they land; until then their message layouts may still change.
+All sections are implemented on Android. The 3.x removal in section 7 lands with the release build.
 
 ---
 
@@ -68,7 +67,6 @@ holds. The `info` strings:
 | `relaypony/signal/mac/v2` | Sealed signaling tag (section 6) |
 | `relaypony/ponydirect/peerkey/v2` | PonyDirect handshake and stream MACs, relay stream |
 | `relaypony/pq/confirm/v1` | Key message confirm tag (section 4) |
-| `relaypony/inbox/v2`, `relaypony/unpair/v2` | Inbox and unpair notice tags (section 6) |
 
 A key from one `info` is never used for another purpose. The v3 family `K(info)` is still used for
 4.x peers, and to authenticate the key message itself.
@@ -144,42 +142,78 @@ key messages. A device learns that a peer speaks v4 by getting an `RPG1` back fr
 this document planned a `pq=1` TXT key and a beacon flag as a hint. They were dropped: a key
 message sent to a 4.x device is harmless, and the hint added a wire change for nothing.)
 
-## 6. Using the pair secret (design)
+## 6. Using the pair secret
 
-Between two devices that hold a pair secret:
+Each device sees a paired device in one of three states:
+
+| State | Meaning |
+|---|---|
+| classic | It has never sent a hybrid key: a 4.x device. The v3 forms apply. |
+| pending | It has sent a hybrid key, but this device does not yet hold both secrets or has not seen the peer's confirm. |
+| ready | Both secrets are held and the peer's confirm has verified. The v4 forms apply. |
+
+Between two devices that are ready with each other:
 
 | | v3 | v4 |
 |---|---|---|
 | Manifest and files | age file to the `age1` handle | age file to the hybrid key only; scheme byte stays 0x01 |
 | HELLO sender tag | `RPH1`, K(`relaypony/hello/v1`) | `RPH2`, same 44-byte tail, K5(`relaypony/hello/v2`) |
-| Sealed signaling | `RPS2` to the handle, tag under K | `RPS3` to the hybrid key, tag under K5 |
-| Inbox and unpair notices | `RPI1`, `RPU1` | `RPI2`, `RPU2`, hybrid sealed, K5 tags |
+| Sealed signaling | `RPS2` to the handle, tag under K(`relaypony/signal/mac/v1`) | `RPS3` to the hybrid key, tag under K5(`relaypony/signal/mac/v2`) |
 | PonyDirect key, relay stream | K(`relaypony/ponydirect/peerkey/v1`) | K5(`relaypony/ponydirect/peerkey/v2`) |
+| Inbox and unpair notices | `RPI1`, `RPU1` to the handle | the same messages and tags, sealed to the hybrid key |
 
 ```
 RPH2 tail = "RPH2" || u64be(timeMs) || HMAC(K5("relaypony/hello/v2"), "RPH2" || u64be(timeMs) || body)
+RPS3      = the RPS2 line with prefix "RPS3", tagged HMAC(K5("relaypony/signal/mac/v2"), inner)
 ```
 
-A receiver holds both of its identities, so it opens an age file sealed to either.
+The inbox and unpair notices keep their v3 format and their tag under the v3 family. What changes
+is who can read them: sealed to the hybrid key, a recording gives up neither the inbox id nor who
+unpaired whom. Rev 1 planned `RPI2` and `RPU2` with K5 tags; forging one of these only ever
+re-routes or removes a pairing, which the tag rule of section 4 already accepts, so the new formats
+were dropped.
 
-Switch-over: a device can verify v2 tags as soon as it holds the pair secret. It sends the v4 forms
-once it has also seen a valid `confirm` or any valid v2 tag from the peer, and from then on refuses
-the v3 forms from that peer. Once a peer has been seen speaking v4, this device does not send it a
-file sealed to the X25519 handle; it completes the key exchange first or fails with a message.
+A device holds both of its identities, so it opens an age file sealed to either key.
 
-## 7. Compatibility (design)
+### 6.1 Rules
+
+Sending, by the state of the peer:
+
+- **ready**: the v4 forms, always.
+- **pending**: nothing is sent on the v3 forms. The sender pushes the key exchange along; a LAN
+  send waits a few seconds for it, and otherwise the send fails with a message to try again.
+- **classic**: the v3 forms, unless the user has turned on "require post-quantum", in which case
+  the send fails with a message.
+
+Receiving:
+
+- An `RPH2` tail or an `RPS3` line verifies under K5 whenever this device holds both secrets,
+  whether or not it has seen the peer's confirm yet. Without both secrets it is refused.
+- An `RPH1` tail or an `RPS2` line is taken only from a classic peer, and not at all when the user
+  requires post-quantum. From a pending or ready peer it is a downgrade and is refused. A refused
+  LAN sender gets `REFUSE` with reason `pq`.
+- The PonyDirect and relay stream key is K5 whenever this device holds both secrets for the peer,
+  else K. A sender is only ever ready when its peer already holds both, so the two always agree.
+
+"Require post-quantum" (Advanced, off by default) also refuses a changed hybrid key in section 4.1
+step 1: the two devices then have to be paired again for a new key to be taken. With it off, a
+changed key is accepted on the strength of the key message's tag, and the user is told.
+
+## 7. Compatibility
 
 | Case | Result |
 |---|---|
 | 5.0 with 4.x, any pairing or transfer | Works as 4.2 does, on the v3 forms. |
 | A pair made on 4.x, both now on 5.0 | Becomes post-quantum by itself on first contact. No re-pairing. |
 | Local network only | The key exchange runs over the LAN `PAIR` frame. |
+| One side restored from an older backup | It re-keys by itself; until that finishes, sends between the two fail with a message. |
 | 3.x | Not supported in 5.0: no handle polling, no plaintext `RPS1`, no `RP1` codes, no untagged HELLO from a paired device. |
 
 Known limits: the pairing messages and the first `RPG1` offer are sealed to the X25519 handle, so a
 recording opened later shows the names and inbox ids exchanged at pairing (rotating the inbox
-afterwards replaces the id); and a device stays on the v3 forms toward a peer for as long as that
-peer stays on 4.x.
+afterwards replaces the id); a device stays on the v3 forms toward a peer for as long as that peer
+stays on 4.x; and without "require post-quantum", who a device is talking to still rests on the
+X25519 pair key at the moment a hybrid key is first taken or replaced.
 
 ## 8. Identity backup, format 2
 

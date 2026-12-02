@@ -290,6 +290,15 @@
     <string name="set_paired_header">Dispositivos emparejados</string>
     <string name="set_paired_pq">Emparejamiento poscuántico</string>
     <string name="set_paired_not_pq">Aún no es poscuántico. Cambia solo cuando ambos dispositivos tengan RelayPony 5.</string>
+    <string name="adv_require_pq">Exigir poscuántico</string>
+    <string name="adv_require_pq_d">Desactivado por defecto. Si se activa, este dispositivo solo envía y recibe con dispositivos emparejados cuyo emparejamiento sea poscuántico, y un dispositivo emparejado no puede cambiar su clave poscuántica sin emparejarse de nuevo.</string>
+    <string name="pq_pending">Aún se están configurando las claves poscuánticas con %1$s. Inténtalo de nuevo en un momento.</string>
+    <string name="pq_required">%1$s aún no tiene RelayPony 5, y este dispositivo exige poscuántico.</string>
+    <string name="xfer_refused_pq">%1$s solo acepta transferencias poscuánticas de este dispositivo. Abre RelayPony en ambos dispositivos e inténtalo de nuevo en un momento.</string>
+    <string name="wan_pq_pending">Aún se están configurando las claves poscuánticas con ese dispositivo. Inténtalo de nuevo en un momento.</string>
+    <string name="wan_pq_required">Ese dispositivo aún no tiene RelayPony 5, y este dispositivo exige poscuántico.</string>
+    <string name="pq_key_changed">%1$s tiene una nueva clave poscuántica. Se actualizó el emparejamiento.</string>
+    <string name="pq_key_change_refused">%1$s envió una nueva clave poscuántica. Empareja los dos de nuevo para aceptarla.</string>
     <string name="set_paired_empty">Aún no hay dispositivos emparejados. Toca el icono de emparejar arriba para añadir uno.</string>
     <string name="set_paired_remove">Desemparejar</string>
     <string name="set_unpair_title">¿Desemparejar %1$s?</string>

@@ -178,6 +178,7 @@ object PairMessages {
 
     fun kindOf(plain: String): Kind = when {
         plain.startsWith("RPS2|") -> Kind.SIGNAL
+        plain.startsWith("RPS3|") -> Kind.SIGNAL        // 5.0, PROTOCOL_v4.md section 6
         plain.startsWith("RPQ1|") -> Kind.PAIR_REQUEST
         plain.startsWith("RPA1|") -> Kind.PAIR_ACK
         plain.startsWith("RPI1|") -> Kind.INBOX

@@ -57,6 +57,40 @@ data class PqPeer(
     }
 }
 
+/** Where a paired device stands (PROTOCOL_v4.md section 6). */
+enum class PqMode {
+    /** It has never sent a hybrid key: a 4.x device. The v3 forms apply. */
+    CLASSIC,
+    /** It has sent a hybrid key but the exchange isn't finished. Nothing is sent until it is. */
+    PENDING,
+    /** Both secrets are held and the peer has proven it. The v4 forms apply. */
+    READY,
+}
+
+/**
+ * What the transfer paths ask about a paired device's post-quantum state. [PqExchange] answers the
+ * first three; the app adds its "require post-quantum" setting. Safe to call from any thread.
+ */
+interface PqLink {
+    fun mode(peer: String): PqMode
+    /** The peer's hybrid public key, or null if it never sent one. */
+    fun peerPq(peer: String): ByteArray?
+    /** K5([info]) for the pair, or null until both encapsulations are in. */
+    fun k5(peer: String, info: String): ByteArray?
+    /** The user only wants post-quantum transfers (Advanced). */
+    fun requirePq(): Boolean
+
+    companion object {
+        /** No post-quantum state at all: every peer is a 4.x device. */
+        val NONE: PqLink = object : PqLink {
+            override fun mode(peer: String) = PqMode.CLASSIC
+            override fun peerPq(peer: String): ByteArray? = null
+            override fun k5(peer: String, info: String): ByteArray? = null
+            override fun requirePq() = false
+        }
+    }
+}
+
 /** Per-peer post-quantum state, keyed by handle. The app's implementation encrypts it at rest. */
 interface PqPeerStore {
     fun get(handle: String): PqPeer?
@@ -106,9 +140,18 @@ class PqExchange(
         data class Ready(val handle: String) : Event()
         /** [handle] sent a different hybrid key than the one on record; the exchange started over. */
         data class KeyChanged(val handle: String) : Event()
+        /** [handle] sent a different hybrid key and [allowKeyChange] said no. Nothing changed. */
+        data class KeyChangeRefused(val handle: String) : Event()
     }
 
     var onEvent: (Event) -> Unit = {}
+
+    /**
+     * Whether a paired device may replace the hybrid key on record. The key message is tagged
+     * under the X25519 pair key, so with "require post-quantum" on the app answers no: the two
+     * devices then have to be paired again for a new key to be taken.
+     */
+    var allowKeyChange: () -> Boolean = { true }
 
     private val myPqId = PqPair.pqId(myHandle, pqIdentity.publicKey)
     private val lastStart = HashMap<String, Long>()
@@ -118,6 +161,38 @@ class PqExchange(
 
     /** The pair secret with [peer], or null until both encapsulations are in. */
     fun pairSecret(peer: String): ByteArray? = store.get(peer)?.let { secretOf(peer, it) }
+
+    /** Where [peer] stands. Any thread. */
+    fun mode(peer: String): PqMode {
+        val rec = store.get(peer)
+        return when {
+            rec?.peerPq == null -> PqMode.CLASSIC
+            rec.hasBoth && rec.confirmed -> PqMode.READY
+            else -> PqMode.PENDING
+        }
+    }
+
+    /** [peer]'s hybrid public key, or null if it never sent one. Any thread. */
+    fun peerPq(peer: String): ByteArray? = store.get(peer)?.peerPq
+
+    /** K5([info]) for the pair with [peer], or null until both encapsulations are in. Any thread. */
+    fun k5(peer: String, info: String): ByteArray? {
+        val secret = pairSecret(peer) ?: return null
+        return runCatching { PqPair.k5(myScalar, myHandle, peer, secret, info) }.getOrNull()
+    }
+
+    /**
+     * age-seal [plain] to [peer]'s hybrid key, or null if it never sent one (the caller then seals
+     * to the age1 handle, as 4.x does). For the notices whose format did not change in v4.
+     */
+    fun sealToHybrid(peer: String, plain: String): ByteArray? {
+        val peerPq = peerPq(peer) ?: return null
+        return runCatching {
+            val out = ByteArrayOutputStream()
+            provider.encryptStream(listOf(provider.pqRecipient(peerPq)), ByteArrayInputStream(plain.toByteArray(Charsets.UTF_8)), out)
+            out.toByteArray()
+        }.getOrNull()
+    }
 
     /** Drop everything held about [peer] (it was unpaired). */
     fun forget(peer: String) {
@@ -158,6 +233,10 @@ class PqExchange(
         // A different hybrid key: the peer was restored or reinstalled. Start over with the new one.
         val known = rec.peerPq
         if (known != null && !known.contentEquals(msg.pq)) {
+            if (!allowKeyChange()) {
+                onEvent(Event.KeyChangeRefused(msg.from))
+                return
+            }
             rec = PqPeer(sentAtMs = rec.sentAtMs)
             onEvent(Event.KeyChanged(msg.from))
         }

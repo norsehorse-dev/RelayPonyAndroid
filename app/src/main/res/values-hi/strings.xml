@@ -286,6 +286,15 @@
     <string name="set_paired_header">युग्मित डिवाइस</string>
     <string name="set_paired_pq">पोस्ट-क्वांटम पेयरिंग</string>
     <string name="set_paired_not_pq">अभी पोस्ट-क्वांटम नहीं है। दोनों डिवाइस पर RelayPony 5 होते ही यह अपने आप बदल जाएगा।</string>
+    <string name="adv_require_pq">पोस्ट-क्वांटम अनिवार्य करें</string>
+    <string name="adv_require_pq_d">डिफ़ॉल्ट रूप से बंद। चालू होने पर यह डिवाइस केवल उन्हीं पेयर किए गए डिवाइस को भेजता और उनसे प्राप्त करता है जिनकी पेयरिंग पोस्ट-क्वांटम है, और कोई पेयर किया गया डिवाइस दोबारा पेयर किए बिना अपनी पोस्ट-क्वांटम कुंजी नहीं बदल सकता।</string>
+    <string name="pq_pending">%1$s के साथ पोस्ट-क्वांटम कुंजियाँ अभी सेट हो रही हैं। थोड़ी देर में फिर कोशिश करें।</string>
+    <string name="pq_required">%1$s पर अभी RelayPony 5 नहीं है, और इस डिवाइस पर पोस्ट-क्वांटम अनिवार्य है।</string>
+    <string name="xfer_refused_pq">%1$s इस डिवाइस से केवल पोस्ट-क्वांटम ट्रांसफ़र स्वीकार करता है। दोनों डिवाइस पर RelayPony खोलें, फिर थोड़ी देर में दोबारा कोशिश करें।</string>
+    <string name="wan_pq_pending">उस डिवाइस के साथ पोस्ट-क्वांटम कुंजियाँ अभी सेट हो रही हैं। थोड़ी देर में फिर कोशिश करें।</string>
+    <string name="wan_pq_required">उस डिवाइस पर अभी RelayPony 5 नहीं है, और इस डिवाइस पर पोस्ट-क्वांटम अनिवार्य है।</string>
+    <string name="pq_key_changed">%1$s की पोस्ट-क्वांटम कुंजी नई है। पेयरिंग अपडेट कर दी गई।</string>
+    <string name="pq_key_change_refused">%1$s ने नई पोस्ट-क्वांटम कुंजी भेजी है। इसे स्वीकार करने के लिए दोनों को फिर से पेयर करें।</string>
     <string name="set_paired_empty">अभी कोई युग्मित डिवाइस नहीं। जोड़ने के लिए ऊपर युग्मन आइकन पर टैप करें।</string>
     <string name="set_paired_remove">युग्मन हटाएँ</string>
     <string name="set_unpair_title">%1$s से युग्मन हटाएँ?</string>

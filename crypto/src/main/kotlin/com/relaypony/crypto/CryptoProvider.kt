@@ -38,6 +38,13 @@ interface CryptoProvider {
     fun recipientFromQr(payload: ByteArray): Recipient
 
     /**
+     * 5.0: a recipient for a peer's post-quantum (hybrid) public key (PROTOCOL_v4.md section 2).
+     * A provider without one throws, and callers stay on the handle recipient.
+     */
+    fun pqRecipient(pqPublicKey: ByteArray): Recipient =
+        throw UnsupportedOperationException("this provider has no post-quantum recipient")
+
+    /**
      * Encrypt all bytes from [source] to every recipient in [to], writing ciphertext to [sink].
      * [signAs] is ignored by providers without signing support (e.g. age).
      */

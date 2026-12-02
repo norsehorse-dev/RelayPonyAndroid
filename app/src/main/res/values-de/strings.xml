@@ -290,6 +290,15 @@
     <string name="set_paired_header">Gekoppelte Geräte</string>
     <string name="set_paired_pq">Post-Quanten-Kopplung</string>
     <string name="set_paired_not_pq">Noch nicht post-quantensicher. Das ändert sich von selbst, sobald beide Geräte RelayPony 5 haben.</string>
+    <string name="adv_require_pq">Post-Quanten-Sicherheit verlangen</string>
+    <string name="adv_require_pq_d">Standardmäßig aus. Wenn aktiviert, sendet und empfängt dieses Gerät nur mit gekoppelten Geräten, deren Kopplung post-quantensicher ist, und ein gekoppeltes Gerät kann seinen Post-Quanten-Schlüssel nicht ohne erneutes Koppeln ändern.</string>
+    <string name="pq_pending">Die Post-Quanten-Schlüssel mit %1$s werden noch eingerichtet. Versuche es gleich noch einmal.</string>
+    <string name="pq_required">%1$s hat noch nicht RelayPony 5, und dieses Gerät verlangt Post-Quanten-Sicherheit.</string>
+    <string name="xfer_refused_pq">%1$s nimmt von diesem Gerät nur post-quantensichere Übertragungen an. Öffne RelayPony auf beiden Geräten und versuche es gleich noch einmal.</string>
+    <string name="wan_pq_pending">Die Post-Quanten-Schlüssel mit diesem Gerät werden noch eingerichtet. Versuche es gleich noch einmal.</string>
+    <string name="wan_pq_required">Dieses Gerät hat noch nicht RelayPony 5, und hier wird Post-Quanten-Sicherheit verlangt.</string>
+    <string name="pq_key_changed">%1$s hat einen neuen Post-Quanten-Schlüssel. Die Kopplung wurde aktualisiert.</string>
+    <string name="pq_key_change_refused">%1$s hat einen neuen Post-Quanten-Schlüssel gesendet. Kopple die beiden Geräte erneut, um ihn anzunehmen.</string>
     <string name="set_paired_empty">Noch keine gekoppelten Geräte. Tippe oben auf das Koppeln-Symbol, um eines hinzuzufügen.</string>
     <string name="set_paired_remove">Entkoppeln</string>
     <string name="set_unpair_title">%1$s entkoppeln?</string>

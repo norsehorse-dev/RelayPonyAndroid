@@ -36,7 +36,10 @@ import com.relaypony.transport.WireProtocol
 import com.relaypony.session.FileNames
 import com.relaypony.session.TransferLimits
 import com.relaypony.session.IdentityBackup
+import com.relaypony.crypto.Recipient
 import com.relaypony.session.pairing.PqExchange
+import com.relaypony.session.pairing.PqLink
+import com.relaypony.session.pairing.PqMode
 import com.relaypony.session.pairing.PqPeer
 import com.relaypony.session.OutgoingFile
 import com.relaypony.session.Ident
@@ -98,6 +101,26 @@ class TransferController(context: Context) {
      * pairing and unpairing notices travel over the LAN alone. Everything on the LAN works as usual.
      */
     val lanOnly = mutableStateOf(settings.getBoolean(KEY_LAN_ONLY, false))
+
+    /**
+     * Advanced: require post-quantum (5.0, plan D5). While on, this device neither sends to nor
+     * receives from a paired device whose pairing isn't post-quantum, and a paired device can't
+     * replace its post-quantum key without pairing again. Off by default.
+     */
+    val requirePq = mutableStateOf(settings.getBoolean(KEY_REQUIRE_PQ, false))
+
+    fun setRequirePq(on: Boolean) {
+        requirePq.value = on
+        settings.edit().putBoolean(KEY_REQUIRE_PQ, on).apply()
+    }
+
+    /** Each paired device's post-quantum state, as the transfer paths see it (PROTOCOL_v4.md section 6). */
+    private val pqLink = object : PqLink {
+        override fun mode(peer: String): PqMode = pqExchange.mode(peer)
+        override fun peerPq(peer: String): ByteArray? = pqExchange.peerPq(peer)
+        override fun k5(peer: String, info: String): ByteArray? = pqExchange.k5(peer, info)
+        override fun requirePq(): Boolean = this@TransferController.requirePq.value
+    }
 
     /** Peers seen sending sealed (4.0) WAN signaling. They get sealed blobs only, and plaintext
      *  blobs claiming to be from them are dropped. Kept apart from the trust store so the pinned
@@ -250,6 +273,8 @@ class TransferController(context: Context) {
         WanStatusKind.RECEIVED -> str(R.string.wan_received, st.count, st.arg ?: "")
         WanStatusKind.RECEIVE_FAILED -> str(R.string.wan_receive_failed, st.arg ?: str(R.string.wan_unknown_error))
         WanStatusKind.CANCELLED -> str(R.string.wan_cancelled)
+        WanStatusKind.PQ_PENDING -> str(R.string.wan_pq_pending)
+        WanStatusKind.PQ_REQUIRED -> str(R.string.wan_pq_required)
     }
 
     /** The idle status string in the persisted in-app language, read directly from settings so it does
@@ -351,11 +376,14 @@ class TransferController(context: Context) {
             limits = { receiveLimits() },
             isSealedPeer = { isSealedPeer(it) },
             markSealedPeer = { markSealedPeer(it) },
+            pq = pqLink,
             main = LooperMainThread(),
         ).apply {
             onSendStatus = { peer, st ->
                 wanSendStatus[peer] = wanStatusText(st)
                 onWanLegStatus(peer, st)
+                // The exchange with this device is unfinished: push it along, by relay and LAN.
+                if (st.kind == WanStatusKind.PQ_PENDING) pqExchange.start(peer, force = true)
             }
             onSendProgress = { peer, sent, total ->
                 updateLeg(peer) { if (it.route != SendRoute.NEARBY && it.active) it.copy(progress = sent.toFloat() / total) else it }
@@ -421,7 +449,58 @@ class TransferController(context: Context) {
         store = pqPeers,
         send = { peer, payload -> sendPqMessage(peer, payload) },
     ).apply {
-        onEvent = { trustRevision.intValue++ }
+        allowKeyChange = { !requirePq.value }
+        onEvent = { ev ->
+            trustRevision.intValue++
+            when (ev) {
+                is PqExchange.Event.KeyChanged -> showNotice(str(R.string.pq_key_changed, pinnedName(ev.handle)))
+                is PqExchange.Event.KeyChangeRefused -> showNotice(str(R.string.pq_key_change_refused, pinnedName(ev.handle)))
+                is PqExchange.Event.Ready -> Unit
+            }
+        }
+    }
+
+    private fun pinnedName(handle: String): String = trustStore.get(handle)?.name ?: handle.take(12)
+
+    /** What a LAN send to one device is encrypted to and tagged with. */
+    private class SendKeys(val recipient: Recipient, val helloAuth: (ByteArray) -> ByteArray)
+
+    /** A send stopped because it would have had to go out on the 4.x forms when it must not. */
+    private class NotPostQuantumException(message: String) : Exception(message)
+
+    /**
+     * The keys for a LAN send to [peer] (PROTOCOL_v4.md section 6). A post-quantum pair gets the
+     * hybrid key and an RPH2 tag. A 4.x device gets the handle and RPH1, unless the user requires
+     * post-quantum. A device that has sent a hybrid key but whose exchange isn't finished is never
+     * sent to on the 4.x forms: the exchange is pushed along and given a few seconds, then the send
+     * fails with a message. Blocks, so call it off the main thread.
+     */
+    private fun sendKeysFor(peer: String): SendKeys {
+        var mode = pqExchange.mode(peer)
+        if (mode == PqMode.PENDING) {
+            main.post { pqExchange.start(peer, force = true) }
+            val deadline = System.currentTimeMillis() + PQ_WAIT_MS
+            while (mode == PqMode.PENDING && System.currentTimeMillis() < deadline) {
+                Thread.sleep(150)
+                mode = pqExchange.mode(peer)
+            }
+        }
+        return when (mode) {
+            PqMode.READY -> {
+                val peerPq = pqExchange.peerPq(peer)
+                val k5 = pqExchange.k5(peer, PqPair.HELLO_INFO)
+                if (peerPq == null || k5 == null) throw NotPostQuantumException(str(R.string.pq_pending, pinnedName(peer)))
+                SendKeys(provider.pqRecipient(peerPq), HelloAuth.signerV2(k5))
+            }
+            PqMode.PENDING -> throw NotPostQuantumException(str(R.string.pq_pending, pinnedName(peer)))
+            PqMode.CLASSIC -> {
+                if (requirePq.value) throw NotPostQuantumException(str(R.string.pq_required, pinnedName(peer)))
+                SendKeys(
+                    provider.recipientFromQr(peer.toByteArray(Charsets.UTF_8)),
+                    HelloAuth.signer(myScalar, myHandle, peer),
+                )
+            }
+        }
     }
 
     /** Whether the pairing with [handle] is post-quantum yet (shown in the paired devices list). */
@@ -544,7 +623,16 @@ class TransferController(context: Context) {
         val auth = hello.auth
         val now = System.currentTimeMillis()
         if (pinned && auth != null) {
-            if (HelloAuth.verify(myScalar, myHandle, from, auth, now) && firstUseOf(auth.tag, now)) {
+            // 5.0 (PROTOCOL_v4.md section 6): an RPH2 tail verifies under the pair's K5. An RPH1
+            // tail is only taken from a device that has never sent a hybrid key, and not at all
+            // when the user requires post-quantum: from anyone else it is a downgrade.
+            val verified = if (auth.version == 2) {
+                pqExchange.k5(from, PqPair.HELLO_INFO)?.let { HelloAuth.verifyV2(it, auth, now) } ?: false
+            } else {
+                if (requirePq.value || pqExchange.mode(from) != PqMode.CLASSIC) return REFUSE_PQ
+                HelloAuth.verify(myScalar, myHandle, from, auth, now)
+            }
+            if (verified && firstUseOf(auth.tag, now)) {
                 if (!taggedPeers.getBoolean(from, false)) taggedPeers.edit().putBoolean(from, true).apply()
                 return null
             }
@@ -1254,7 +1342,8 @@ class TransferController(context: Context) {
                 },
             ) { peer ->
                 val key = peerKey(peer)
-                val recipient = provider.recipientFromQr(peer.recipientHandle.toByteArray(Charsets.UTF_8))
+                val keys = sendKeysFor(peer.recipientHandle)
+                val recipient = keys.recipient
                 // Transient network failures (refused/reset/timeout) get a few backoff retries before
                 // we report failure. Protocol/crypto errors are not IOExceptions, so they fail fast.
                 var attempt = 0
@@ -1263,7 +1352,7 @@ class TransferController(context: Context) {
                         SocketTransfer.sendTo(
                             peer.host, peer.port, provider, listOf(recipient), deviceName, myHandle, files,
                             peerMaxWire = peer.maxWire,
-                            helloAuth = HelloAuth.signer(myScalar, myHandle, peer.recipientHandle),
+                            helloAuth = keys.helloAuth,
                         ) { sent, total ->
                             main.post { sendProgress[key] = if (total > 0) sent.toFloat() / total else 1f }
                         }
@@ -1438,7 +1527,8 @@ class TransferController(context: Context) {
     }
 
     private fun sendOverWifi(peerIp: String, theirHandle: String, files: List<OutgoingFile>, theirName: String) {
-        val recipient = provider.recipientFromQr(theirHandle.toByteArray(Charsets.UTF_8))
+        // To the hybrid key when the pair is post-quantum. Wi-Fi Direct sends no HELLO tag.
+        val recipient = sendKeysFor(theirHandle).recipient
         postWifi(UiText(R.string.st_wifi_sending, files.size, theirName))
         var attempt = 0
         while (true) {
@@ -1699,7 +1789,8 @@ class TransferController(context: Context) {
         lanCancelled.remove(h)
         thread(name = "relaypony-lan-send") {
             val result = runCatching {
-                val recipient = provider.recipientFromQr(h.toByteArray(Charsets.UTF_8))
+                val keys = sendKeysFor(h)
+                val recipient = keys.recipient
                 var attempt = 0
                 var lastPost = 0L
                 while (true) {
@@ -1708,7 +1799,7 @@ class TransferController(context: Context) {
                         SocketTransfer.sendTo(
                             peer.host, peer.port, provider, listOf(recipient), deviceName, myHandle, files,
                             peerMaxWire = peer.maxWire,
-                            helloAuth = HelloAuth.signer(myScalar, myHandle, h),
+                            helloAuth = keys.helloAuth,
                             onProgress = { sent, total ->
                                 val now = System.currentTimeMillis()
                                 if (now - lastPost >= 150 || sent >= total) {
@@ -1736,8 +1827,16 @@ class TransferController(context: Context) {
                     h in lanCancelled -> updateLeg(h) { it.copy(state = LegState.CANCELLED) }
                     result.isSuccess -> updateLeg(h) { it.copy(state = LegState.SENT, progress = 1f) }
                     // It's there but doesn't have this device paired: no point trying the internet.
+                    // The other side only takes post-quantum transfers from this device right now.
+                    (result.exceptionOrNull() as? RefusedException)?.reason == REFUSE_PQ -> updateLeg(h) {
+                        it.copy(state = LegState.FAILED, error = str(R.string.xfer_refused_pq, it.name))
+                    }
                     result.exceptionOrNull() is RefusedException -> updateLeg(h) {
                         it.copy(state = LegState.FAILED, refused = true, error = str(R.string.xfer_refused, it.name))
+                    }
+                    // Not post-quantum yet with this device: the internet route would say the same.
+                    result.exceptionOrNull() is NotPostQuantumException -> updateLeg(h) {
+                        it.copy(state = LegState.FAILED, error = result.exceptionOrNull()?.message)
                     }
                     // Discovery can be stale (the device left the network): try the internet.
                     else -> startLeg(h, null, files)
@@ -1758,6 +1857,8 @@ class TransferController(context: Context) {
                 WanStatusKind.CANCELLED -> leg.copy(state = LegState.CANCELLED)
                 WanStatusKind.SEND_FAILED, WanStatusKind.PREPARE_FAILED ->
                     leg.copy(state = LegState.FAILED, error = st.arg)
+                WanStatusKind.PQ_PENDING -> leg.copy(state = LegState.FAILED, error = str(R.string.pq_pending, leg.name))
+                WanStatusKind.PQ_REQUIRED -> leg.copy(state = LegState.FAILED, error = str(R.string.pq_required, leg.name))
                 else -> leg
             }
         }
@@ -1966,6 +2067,11 @@ class TransferController(context: Context) {
         private const val KEY_LANG = "lang"
         private const val KEY_THEME = "theme"
         private const val KEY_ACCEPT_UNPAIRED = "accept_unpaired"
+        private const val KEY_REQUIRE_PQ = "require_pq"
+        /** How long a LAN send waits for an unfinished key exchange before failing. */
+        private const val PQ_WAIT_MS = 4_000L
+        /** REFUSE reason: this device only takes post-quantum transfers from that sender. */
+        private const val REFUSE_PQ = "pq"
         private const val TAG_MEMORY_MS = 20 * 60 * 1000L
         private const val MAX_REQUESTS = 10
         private const val SEND_MAX_ATTEMPTS = 3

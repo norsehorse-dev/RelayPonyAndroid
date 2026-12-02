@@ -90,7 +90,7 @@ class AgeProvider : CryptoProvider {
         AgeIdentityHandle(identity.asAge().identity, pq.hybrid)
 
     /** A recipient for a peer's 1216-byte hybrid public key. A file sealed to it is post-quantum. */
-    fun pqRecipient(pqPublicKey: ByteArray): Recipient {
+    override fun pqRecipient(pqPublicKey: ByteArray): Recipient {
         require(PqPair.isValidPublicKey(pqPublicKey)) { "not a hybrid public key" }
         return AgeRecipientHandle(HybridRecipient(pqPublicKey))
     }

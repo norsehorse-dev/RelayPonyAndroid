@@ -63,6 +63,8 @@ object WireProtocol {
 
     /** The marker that starts a HELLO sender tag tail (section 9.1). */
     val HELLO_AUTH_MAGIC: ByteArray = "RPH1".toByteArray(Charsets.US_ASCII)
+    /** 5.0: the same tail under the v2 pair key family (PROTOCOL_v4.md section 6). */
+    val HELLO_AUTH_MAGIC_V2: ByteArray = "RPH2".toByteArray(Charsets.US_ASCII)
 
     /** Magic, u64 time, 32-byte tag. */
     const val HELLO_AUTH_TAIL_BYTES: Int = 4 + 8 + 32
@@ -125,7 +127,13 @@ object WireProtocol {
     )
 
     /** A HELLO sender tag as read: the time and tag, and the exact bytes they cover. */
-    class HelloAuthTail(val timeMs: Long, val tag: ByteArray, val body: ByteArray)
+    class HelloAuthTail(
+        val timeMs: Long,
+        val tag: ByteArray,
+        val body: ByteArray,
+        /** 1 for an `RPH1` tail (X25519 pair key), 2 for `RPH2` (the post-quantum pair key, 5.0). */
+        val version: Int = 1,
+    )
 
     fun writeFrame(out: OutputStream, type: Byte, payload: ByteArray) {
         val max = maxPayloadFor(type)
@@ -241,12 +249,18 @@ object WireProtocol {
 
         // 4.0: a sender tag tail may follow (section 9.1). Anything else trailing stays ignored.
         var auth: HelloAuthTail? = null
-        if (p.size - i >= HELLO_AUTH_TAIL_BYTES &&
-            p.copyOfRange(i, i + 4).contentEquals(HELLO_AUTH_MAGIC)
-        ) {
-            var t = 0L
-            for (k in 0 until 8) t = (t shl 8) or (p[i + 4 + k].toLong() and 0xff)
-            auth = HelloAuthTail(t, p.copyOfRange(i + 12, i + 44), p.copyOfRange(0, i))
+        if (p.size - i >= HELLO_AUTH_TAIL_BYTES) {
+            val magic = p.copyOfRange(i, i + 4)
+            val tailVersion = when {
+                magic.contentEquals(HELLO_AUTH_MAGIC) -> 1
+                magic.contentEquals(HELLO_AUTH_MAGIC_V2) -> 2
+                else -> 0
+            }
+            if (tailVersion != 0) {
+                var t = 0L
+                for (k in 0 until 8) t = (t shl 8) or (p[i + 4 + k].toLong() and 0xff)
+                auth = HelloAuthTail(t, p.copyOfRange(i + 12, i + 44), p.copyOfRange(0, i), tailVersion)
+            }
         }
         return Hello(version, scheme, name, handle, caps, auth)
     }

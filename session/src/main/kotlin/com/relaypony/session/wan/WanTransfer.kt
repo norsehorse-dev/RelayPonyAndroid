@@ -1,5 +1,7 @@
 package com.relaypony.session.wan
 
+import com.relaypony.session.pairing.PqLink
+import com.relaypony.session.pairing.PqMode
 import com.ponydirect.PonyDirectWan
 import com.relaypony.crypto.CryptoProvider
 import com.relaypony.crypto.Identity
@@ -56,6 +58,9 @@ class WanTransfer(
      *  blobs only, and its plaintext RPS1 blobs are dropped as a downgrade. */
     private val isSealedPeer: (String) -> Boolean = { false },
     private val markSealedPeer: (String) -> Unit = {},
+    /** 5.0: each paired device's post-quantum state (PROTOCOL_v4.md section 6). The default treats
+     *  every peer as a 4.x device. */
+    private val pq: PqLink = PqLink.NONE,
     /** The thread all job bookkeeping and callbacks run on: the app's UI thread. */
     private val main: MainThread,
 ) {
@@ -128,7 +133,7 @@ class WanTransfer(
 
     private val signaling = RelaySignaling(
         myHandle,
-        sealer = { blob -> SealedSignal.seal(provider, blob, myScalar, myHandle) },
+        sealer = { blob -> SealedSignal.seal(provider, blob, myScalar, myHandle, pq) },
         sealedPeer = isSealedPeer,
         route = { peer -> hooks.route(peer) },
         mboxSender = { relay, inbox, bytes ->
@@ -177,7 +182,7 @@ class WanTransfer(
 
     private val wan = PonyDirectWan(
         PonyDirectWan.StunServer(stunHost, stunPort),
-        PonyPeerKeyProvider(myScalar, myHandle),
+        PonyPeerKeyProvider(myScalar, myHandle, pq),
         signaling,
     ).apply {
         delegate = object : PonyDirectWan.Delegate {
@@ -250,6 +255,14 @@ class WanTransfer(
             onSendFinished(peerHandle, false)
             return
         }
+        // 5.0: a device that has sent a hybrid key is never sent to on the 4.x forms. Until the
+        // exchange with it finishes, the send waits for the user to try again.
+        val mode = pq.mode(peerHandle)
+        if (mode == PqMode.PENDING || (mode == PqMode.CLASSIC && pq.requirePq())) {
+            onSendStatus(peerHandle, WanStatus(if (mode == PqMode.PENDING) WanStatusKind.PQ_PENDING else WanStatusKind.PQ_REQUIRED))
+            onSendFinished(peerHandle, false)
+            return
+        }
         val recipientOk = runCatching { provider.recipientFromQr(peerHandle.toByteArray(Charsets.UTF_8)) }.isSuccess
         if (!recipientOk) {
             onSendStatus(peerHandle, WanStatus(WanStatusKind.PREPARE_FAILED, arg = "not a valid device key"))
@@ -306,7 +319,7 @@ class WanTransfer(
     private fun shipViaRelay(peer: String) {
         val job = sendJobs[peer] ?: return
         if (job.shipping) return
-        val key = PonyPeerKeyProvider(myScalar, myHandle).pairKey(peer) ?: return
+        val key = PonyPeerKeyProvider(myScalar, myHandle, pq).pairKey(peer) ?: return
         job.shipping = true
         onSendStatus(peer, WanStatus(WanStatusKind.SENDING_RELAY))
         val ch = RelayStreamChannel(key, myHandle, peer, peerBaseUrl = peerRelayBase(peer), main = main)
@@ -333,7 +346,10 @@ class WanTransfer(
     ) {
         Thread({
             try {
-                val recipient = provider.recipientFromQr(peer.toByteArray(Charsets.UTF_8))
+                // 5.0: to the hybrid key when the pair is post-quantum, else to the handle (a 4.x peer).
+                val peerPq = if (pq.mode(peer) == PqMode.READY) pq.peerPq(peer) else null
+                val recipient = if (peerPq != null) provider.pqRecipient(peerPq)
+                    else provider.recipientFromQr(peer.toByteArray(Charsets.UTF_8))
                 val total = job.files.sumOf { it.size }.coerceAtLeast(1)
                 var sent = 0L
                 var lastReport = 0L
@@ -488,13 +504,13 @@ class WanTransfer(
      */
     private fun handleSealed(bytes: ByteArray, viaInbox: Boolean) {
         val plain = runCatching { com.relaypony.session.pairing.PairMessages.open(provider, identity, bytes) }.getOrNull() ?: return
-        if (!plain.startsWith("${SealedSignal.PREFIX}|")) {
+        if (!plain.startsWith("${SealedSignal.PREFIX}|") && !plain.startsWith("${SealedSignal.PREFIX_V3}|")) {
             onInboxMessage(plain)
             return
         }
         // parse() authenticates `from` with the signal MAC, so the trust gate checks a proven
-        // sender, not a claimed one.
-        val b = runCatching { SealedSignal.parse(plain, myScalar, myHandle) }.getOrNull() ?: return
+        // sender, not a claimed one. It also refuses an RPS2 from a pair that is post-quantum.
+        val b = runCatching { SealedSignal.parse(plain, myScalar, myHandle, pq) }.getOrNull() ?: return
         if (!isPinned(b.from)) return                               // trust gate
         if (!isSealedPeer(b.from)) markSealedPeer(b.from)
         val h = hooks
@@ -553,7 +569,7 @@ class WanTransfer(
     private fun armRelayReceive(peer: String) {
         val rj = recvJobs[peer] ?: return
         if (rj.relay != null) return
-        val key = PonyPeerKeyProvider(myScalar, myHandle).pairKey(peer) ?: return
+        val key = PonyPeerKeyProvider(myScalar, myHandle, pq).pairKey(peer) ?: return
         onReceiveStatus(WanStatus(WanStatusKind.RECEIVING_RELAY))
         val ch = RelayStreamChannel(key, myHandle, peer, peerBaseUrl = peerRelayBase(peer), main = main)
         val spool = runCatching { WanSpool.create(spoolDir(), limits()) }.getOrNull() ?: return

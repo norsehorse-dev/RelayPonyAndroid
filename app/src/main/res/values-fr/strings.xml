@@ -290,6 +290,15 @@
     <string name="set_paired_header">Appareils associés</string>
     <string name="set_paired_pq">Association post-quantique</string>
     <string name="set_paired_not_pq">Pas encore post-quantique. Cela change tout seul dès que les deux appareils ont RelayPony 5.</string>
+    <string name="adv_require_pq">Exiger le post-quantique</string>
+    <string name="adv_require_pq_d">Désactivé par défaut. Une fois activé, cet appareil n\'envoie et ne reçoit qu\'avec des appareils associés dont l\'association est post-quantique, et un appareil associé ne peut pas changer sa clé post-quantique sans être associé de nouveau.</string>
+    <string name="pq_pending">Les clés post-quantiques avec %1$s sont encore en cours de mise en place. Réessayez dans un instant.</string>
+    <string name="pq_required">%1$s n\'a pas encore RelayPony 5, et cet appareil exige le post-quantique.</string>
+    <string name="xfer_refused_pq">%1$s n\'accepte que des transferts post-quantiques de cet appareil. Ouvrez RelayPony sur les deux appareils, puis réessayez dans un instant.</string>
+    <string name="wan_pq_pending">Les clés post-quantiques avec cet appareil sont encore en cours de mise en place. Réessayez dans un instant.</string>
+    <string name="wan_pq_required">Cet appareil-là n\'a pas encore RelayPony 5, et celui-ci exige le post-quantique.</string>
+    <string name="pq_key_changed">%1$s a une nouvelle clé post-quantique. L\'association a été mise à jour.</string>
+    <string name="pq_key_change_refused">%1$s a envoyé une nouvelle clé post-quantique. Associez de nouveau les deux appareils pour l\'accepter.</string>
     <string name="set_paired_empty">Aucun appareil associé pour l\'instant. Touche l\'icône d\'association en haut pour en ajouter un.</string>
     <string name="set_paired_remove">Dissocier</string>
     <string name="set_unpair_title">Dissocier %1$s ?</string>

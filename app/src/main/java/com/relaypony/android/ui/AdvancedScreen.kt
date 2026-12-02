@@ -109,6 +109,16 @@ fun AdvancedScreen(controller: TransferController) {
             }
             Switch(checked = controller.acceptUnpaired.value, onCheckedChange = { controller.setAcceptUnpaired(it) })
         }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(stringResource(R.string.adv_require_pq), style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.adv_require_pq_d), style = MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked = controller.requirePq.value, onCheckedChange = { controller.setRequirePq(it) })
+        }
         VerifyNearbySection(controller)
 
         HorizontalDivider()

@@ -171,7 +171,7 @@ class PairingService(
     /** The sealed RPI1 that tells [peer] this device's current inbox (section 5.3). */
     fun inboxAnnouncement(peer: String): ByteArray {
         val plain = PairMessages.encodeInbox(PairMessages.InboxAnnouncement(myHandle, peer, myInbox(), myRelay()), myScalar)
-        return PairMessages.seal(provider, peer, plain)
+        return sealNotice(peer, plain)
     }
 
     /**
@@ -180,8 +180,15 @@ class PairingService(
      */
     fun unpairNotice(peer: String): ByteArray {
         val plain = PairMessages.encodeUnpair(PairMessages.Unpair(myHandle, peer, now()), myScalar)
-        return PairMessages.seal(provider, peer, plain)
+        return sealNotice(peer, plain)
     }
+
+    /**
+     * 5.0: the inbox and unpair notices keep their v3 format and tag, but go sealed to the peer's
+     * hybrid key once it has one, so a recording can't be opened later (PROTOCOL_v4.md section 6).
+     */
+    private fun sealNotice(peer: String, plain: String): ByteArray =
+        pq?.sealToHybrid(peer, plain) ?: PairMessages.seal(provider, peer, plain)
 
     /** Drop [peer]'s pin and relay route on this device. */
     fun forget(peer: String) {

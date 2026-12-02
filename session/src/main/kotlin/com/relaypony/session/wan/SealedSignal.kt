@@ -3,6 +3,9 @@ package com.relaypony.session.wan
 import com.relaypony.crypto.CryptoProvider
 import com.relaypony.crypto.Identity
 import com.relaypony.crypto.PeerKey
+import com.relaypony.crypto.PqPair
+import com.relaypony.session.pairing.PqLink
+import com.relaypony.session.pairing.PqMode
 import com.relaypony.transport.SignalBlob
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -32,6 +35,13 @@ import javax.crypto.spec.SecretKeySpec
 object SealedSignal {
     const val PREFIX = "RPS2"
 
+    /**
+     * 5.0 (PROTOCOL_v4.md section 6): the same line with prefix `RPS3`, its tag under
+     * K5("relaypony/signal/mac/v2") and the age file sealed to the peer's hybrid key. Used with a
+     * peer once the pair holds its post-quantum secret; `RPS2` from such a peer is a downgrade.
+     */
+    const val PREFIX_V3 = "RPS3"
+
     /** Magic bytes every age v1 file starts with; how a sealed relay payload is recognised. */
     val AGE_MAGIC: ByteArray = "age-encryption.org/v1".toByteArray(Charsets.US_ASCII)
 
@@ -44,10 +54,55 @@ object SealedSignal {
         bytes.size >= AGE_MAGIC.size && AGE_MAGIC.indices.all { bytes[it] == AGE_MAGIC[it] }
 
     /** The text the MAC covers. Exposed for the cross-platform vector test. */
-    fun inner(blob: SignalBlob): String {
+    fun inner(blob: SignalBlob, prefix: String = PREFIX): String {
         val nonceHex = blob.sessionNonce?.let { hex(it) } ?: ""
-        return listOf(PREFIX, blob.kind.wire, blob.from, blob.to, nonceHex, blob.candidates.joinToString(","))
+        return listOf(prefix, blob.kind.wire, blob.from, blob.to, nonceHex, blob.candidates.joinToString(","))
             .joinToString("|")
+    }
+
+    /**
+     * 5.0: seal [blob] the way the pair's state calls for. With a pair secret and the peer's
+     * hybrid key it is an `RPS3` to the hybrid key; otherwise the 4.x `RPS2` to the handle.
+     */
+    fun seal(provider: CryptoProvider, blob: SignalBlob, myScalar: ByteArray, myHandle: String, pq: PqLink): ByteArray {
+        val k5 = pq.k5(blob.to, PqPair.SIGNAL_MAC_INFO)
+        val peerPq = pq.peerPq(blob.to)
+        if (k5 == null || peerPq == null) return seal(provider, blob, myScalar, myHandle)
+        require(blob.from == myHandle) { "can only seal blobs from this device" }
+        val inner = inner(blob, PREFIX_V3)
+        val plain = inner + "|" + hex(tag(k5, inner))
+        val out = ByteArrayOutputStream()
+        provider.encryptStream(listOf(provider.pqRecipient(peerPq)), ByteArrayInputStream(plain.toByteArray(Charsets.UTF_8)), out)
+        return out.toByteArray()
+    }
+
+    /**
+     * 5.0: authenticate an already-decrypted signaling line of either generation. An `RPS3` needs
+     * the pair's K5. An `RPS2` is only taken from a peer that has never sent a hybrid key, and not
+     * at all when the user requires post-quantum: from anyone else it is a downgrade.
+     */
+    fun parse(plain: String, myScalar: ByteArray, myHandle: String, pq: PqLink): SignalBlob {
+        if (!plain.startsWith("$PREFIX_V3|")) {
+            val blob = parse(plain, myScalar, myHandle)
+            if (pq.requirePq() || pq.mode(blob.from) != PqMode.CLASSIC) throw SealException("classical signaling from a post-quantum pair")
+            return blob
+        }
+        val cut = plain.lastIndexOf('|')
+        if (cut < 0) throw SealException("malformed sealed blob")
+        val inner = plain.substring(0, cut)
+        val tagHex = plain.substring(cut + 1)
+        val parts = inner.split("|")
+        if (parts.size != 6) throw SealException("malformed sealed blob")
+        val kind = SignalBlob.Kind.fromWire(parts[1]) ?: throw SealException("bad kind")
+        val from = parts[2]
+        if (from.isEmpty() || parts[3] != myHandle) throw SealException("sealed blob not addressed to this device")
+        if (tagHex.length != 64) throw SealException("bad tag")
+        val key = pq.k5(from, PqPair.SIGNAL_MAC_INFO) ?: throw SealException("no post-quantum pair key for the sender")
+        val got = runCatching { unhex(tagHex) }.getOrElse { throw SealException("bad tag") }
+        if (!MessageDigest.isEqual(tag(key, inner), got)) throw SealException("tag mismatch")
+        val nonce = if (parts[4].isEmpty()) null else unhex(parts[4])
+        val candidates = if (parts[5].isEmpty()) emptyList() else parts[5].split(",")
+        return SignalBlob(kind, from, parts[3], nonce, candidates)
     }
 
     fun tag(key: ByteArray, inner: String): ByteArray {

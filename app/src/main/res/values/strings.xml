@@ -310,6 +310,15 @@
     <string name="set_paired_header">Paired devices</string>
     <string name="set_paired_pq">Post-quantum pairing</string>
     <string name="set_paired_not_pq">Not post-quantum yet. It switches by itself once both devices have RelayPony 5.</string>
+    <string name="adv_require_pq">Require post-quantum</string>
+    <string name="adv_require_pq_d">Off by default. When on, this device only sends to and receives from paired devices whose pairing is post-quantum, and a paired device can\'t change its post-quantum key without pairing again.</string>
+    <string name="pq_pending">Still setting up post-quantum keys with %1$s. Try again in a moment.</string>
+    <string name="pq_required">%1$s isn\'t on RelayPony 5 yet, and this device requires post-quantum.</string>
+    <string name="xfer_refused_pq">%1$s only takes post-quantum transfers from this device. Open RelayPony on both devices, then try again in a moment.</string>
+    <string name="wan_pq_pending">Still setting up post-quantum keys with that device. Try again in a moment.</string>
+    <string name="wan_pq_required">That device isn\'t on RelayPony 5 yet, and this device requires post-quantum.</string>
+    <string name="pq_key_changed">%1$s has a new post-quantum key. The pairing was updated.</string>
+    <string name="pq_key_change_refused">%1$s sent a new post-quantum key. Pair the two again to accept it.</string>
     <string name="set_paired_empty">No paired devices yet. Tap the pair icon at the top to add one.</string>
     <string name="set_paired_remove">Unpair</string>
     <string name="set_unpair_title">Unpair %1$s?</string>

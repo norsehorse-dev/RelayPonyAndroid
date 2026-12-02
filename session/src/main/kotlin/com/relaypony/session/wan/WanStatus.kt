@@ -23,6 +23,10 @@ enum class WanStatusKind {
     RECEIVE_FAILED,
     /** The user stopped the send. */
     CANCELLED,
+    /** 5.0: the post-quantum key exchange with this device hasn't finished; try again shortly. */
+    PQ_PENDING,
+    /** 5.0: this device requires post-quantum and the other one isn't on RelayPony 5 yet. */
+    PQ_REQUIRED,
 }
 
 /**

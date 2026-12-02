@@ -290,6 +290,15 @@
     <string name="set_paired_header">Dispositivos pareados</string>
     <string name="set_paired_pq">Pareamento pós-quântico</string>
     <string name="set_paired_not_pq">Ainda não é pós-quântico. Muda sozinho quando os dois dispositivos tiverem o RelayPony 5.</string>
+    <string name="adv_require_pq">Exigir pós-quântico</string>
+    <string name="adv_require_pq_d">Desativado por padrão. Quando ativado, este dispositivo só envia e recebe com dispositivos pareados cujo pareamento seja pós-quântico, e um dispositivo pareado não pode trocar sua chave pós-quântica sem parear de novo.</string>
+    <string name="pq_pending">As chaves pós-quânticas com %1$s ainda estão sendo configuradas. Tente de novo em instantes.</string>
+    <string name="pq_required">%1$s ainda não tem o RelayPony 5, e este dispositivo exige pós-quântico.</string>
+    <string name="xfer_refused_pq">%1$s só aceita transferências pós-quânticas deste dispositivo. Abra o RelayPony nos dois dispositivos e tente de novo em instantes.</string>
+    <string name="wan_pq_pending">As chaves pós-quânticas com esse dispositivo ainda estão sendo configuradas. Tente de novo em instantes.</string>
+    <string name="wan_pq_required">Esse dispositivo ainda não tem o RelayPony 5, e este dispositivo exige pós-quântico.</string>
+    <string name="pq_key_changed">%1$s tem uma nova chave pós-quântica. O pareamento foi atualizado.</string>
+    <string name="pq_key_change_refused">%1$s enviou uma nova chave pós-quântica. Pareie os dois de novo para aceitá-la.</string>
     <string name="set_paired_empty">Nenhum dispositivo pareado ainda. Toque no ícone de parear no topo para adicionar um.</string>
     <string name="set_paired_remove">Desparear</string>
     <string name="set_unpair_title">Desparear %1$s?</string>

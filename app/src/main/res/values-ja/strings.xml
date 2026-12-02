@@ -290,6 +290,15 @@
     <string name="set_paired_header">ペア設定済みのデバイス</string>
     <string name="set_paired_pq">耐量子ペアリング</string>
     <string name="set_paired_not_pq">まだ耐量子ではありません。両方のデバイスが RelayPony 5 になると自動で切り替わります。</string>
+    <string name="adv_require_pq">耐量子を必須にする</string>
+    <string name="adv_require_pq_d">既定ではオフです。オンにすると、このデバイスはペアリングが耐量子になっているペア設定済みデバイスとだけ送受信し、ペア設定済みデバイスは再度ペアリングしない限り耐量子鍵を変更できません。</string>
+    <string name="pq_pending">%1$s との耐量子鍵をまだ設定中です。少ししてからもう一度お試しください。</string>
+    <string name="pq_required">%1$s はまだ RelayPony 5 ではなく、このデバイスは耐量子を必須にしています。</string>
+    <string name="xfer_refused_pq">%1$s はこのデバイスからの耐量子の転送だけを受け付けます。両方のデバイスで RelayPony を開き、少ししてからもう一度お試しください。</string>
+    <string name="wan_pq_pending">そのデバイスとの耐量子鍵をまだ設定中です。少ししてからもう一度お試しください。</string>
+    <string name="wan_pq_required">そのデバイスはまだ RelayPony 5 ではなく、このデバイスは耐量子を必須にしています。</string>
+    <string name="pq_key_changed">%1$s の耐量子鍵が新しくなりました。ペアリングを更新しました。</string>
+    <string name="pq_key_change_refused">%1$s が新しい耐量子鍵を送ってきました。受け入れるには、もう一度ペアリングしてください。</string>
     <string name="set_paired_empty">ペア設定済みのデバイスはまだありません。上部のペアアイコンをタップして追加してください。</string>
     <string name="set_paired_remove">ペア設定を解除</string>
     <string name="set_unpair_title">%1$s とのペア設定を解除しますか？</string>
