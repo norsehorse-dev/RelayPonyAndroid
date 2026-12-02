@@ -1,0 +1,7 @@
+RelayPony 5.0.0 adds post-quantum keys.
+
+• Paired devices on RelayPony 5 switch to post-quantum encryption by themselves, with no re-pairing
+• New switch in Advanced: Require post-quantum
+• This device no longer shows up in its own nearby list
+• Identity backup no longer fails on phones with little memory
+• RelayPony 3 devices are no longer supported. Update them to pair and send

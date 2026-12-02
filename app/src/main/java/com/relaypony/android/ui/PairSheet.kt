@@ -164,12 +164,11 @@ private fun tabLabel(t: PairingController.Tab): Int = when (t) {
 
 /**
  * This device's pairing QR (v2, section 3), refreshed when it expires or is used, with the time
- * left and a way to show the older one-way QR for a device still on RelayPony 3.
+ * left.
  */
 @Composable
 fun PairQrPanel(controller: TransferController, maxQr: Dp = 280.dp) {
     val pair = controller.pair
-    var legacy by rememberSaveable { mutableStateOf(false) }
     var remaining by remember { mutableLongStateOf(0L) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -178,7 +177,7 @@ fun PairQrPanel(controller: TransferController, maxQr: Dp = 280.dp) {
             delay(1000)
         }
     }
-    val text = if (legacy) controller.myQrText() else pair.qr.value?.encode()
+    val text = pair.qr.value?.encode()
     val bitmap = remember(text) { text?.let { QrImage.generate(it) } }
 
     Column(
@@ -187,7 +186,7 @@ fun PairQrPanel(controller: TransferController, maxQr: Dp = 280.dp) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            stringResource(if (legacy) R.string.pair_qr_legacy_body else R.string.pair_qr_body),
+            stringResource(R.string.pair_qr_body),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
@@ -211,21 +210,13 @@ fun PairQrPanel(controller: TransferController, maxQr: Dp = 280.dp) {
             stringResource(R.string.ob_this_device, controller.deviceName),
             style = MaterialTheme.typography.bodyMedium,
         )
-        if (!legacy) {
-            val secs = (remaining + 999) / 1000
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.pair_qr_expires, String.format(Locale.ROOT, "%d:%02d", secs / 60, secs % 60)),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                TextButton(onClick = { pair.refreshQr() }) { Text(stringResource(R.string.pair_qr_refresh)) }
-            }
-        }
-        TextButton(onClick = { legacy = !legacy }) {
+        val secs = (remaining + 999) / 1000
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(if (legacy) R.string.pair_qr_show_new else R.string.pair_qr_show_legacy),
-                textAlign = TextAlign.Center,
+                stringResource(R.string.pair_qr_expires, String.format(Locale.ROOT, "%d:%02d", secs / 60, secs % 60)),
+                style = MaterialTheme.typography.bodySmall,
             )
+            TextButton(onClick = { pair.refreshQr() }) { Text(stringResource(R.string.pair_qr_refresh)) }
         }
     }
 }
@@ -503,11 +494,7 @@ fun PairPrompts(controller: TransferController) {
             title = { Text(stringResource(R.string.pair_done_title, p.name)) },
             text = {
                 Text(
-                    when {
-                        p.oneWay -> stringResource(R.string.pair_done_one_way, p.name)
-                        p.sending -> stringResource(R.string.pair_done_sending)
-                        else -> stringResource(R.string.pair_done_body)
-                    },
+                    if (p.sending) stringResource(R.string.pair_done_sending) else stringResource(R.string.pair_done_body),
                 )
             },
             confirmButton = { Button(onClick = { pair.dismissPrompt() }) { Text(stringResource(R.string.pair_done)) } },

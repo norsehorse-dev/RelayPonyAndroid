@@ -1,13 +1,14 @@
 Send files from one device to another, privately. RelayPony is an encrypted file transfer app for photos, videos, documents, folders, text and links. Pair two devices once, then send between them over Wi-Fi or over the internet. No account, no sign-up, no cloud copy of your files.
 
 AN AIRDROP ALTERNATIVE THAT WORKS BETWEEN ANDROID AND IPHONE
-RelayPony 4 on Android and iPhone pair and send to each other. Android to Android, Android to iPhone, phone to tablet: the same app, the same pairing.
+RelayPony on Android and iPhone pair and send to each other. Android to Android, Android to iPhone, phone to tablet: the same app, the same pairing.
 
 HOW IT WORKS
 Pair two devices by scanning a QR code or typing a short word code. From then on, pick what to send and tap the device. Nearby devices connect directly over your Wi-Fi network. Devices on different networks connect over the internet, directly when they can, or through a relay that only ever sees encrypted data.
 
 WHY RELAYPONY
 • End-to-end encrypted with the age encryption standard. Only the paired device can open what you send.
+• Post-quantum pairing. Two devices on RelayPony 5 add ML-KEM-768 keys to their pairing by themselves, so a transfer recorded today stays private against a future quantum computer.
 • No account, no sign-up, no cloud storage. The relay passes encrypted data along and keeps nothing.
 • Only paired devices can send to you. Anyone else is turned away and listed, so you can pair with them if you want to.
 • Wi-Fi file transfer with no size limit set by the app. Send a photo or a whole video library.

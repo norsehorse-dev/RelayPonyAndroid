@@ -1,0 +1,7 @@
+RelayPony 5.0.0 añade claves poscuánticas.
+
+• Los dispositivos emparejados con RelayPony 5 pasan solos al cifrado poscuántico, sin volver a emparejar
+• Nuevo interruptor en Avanzado: Exigir poscuántico
+• Este dispositivo ya no aparece en su propia lista de dispositivos cercanos
+• La copia de seguridad de la identidad ya no falla en móviles con poca memoria
+• Los dispositivos con RelayPony 3 ya no son compatibles. Actualízalos para emparejar y enviar

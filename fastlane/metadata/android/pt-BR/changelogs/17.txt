@@ -1,0 +1,7 @@
+RelayPony 5.0.0 traz chaves pós-quânticas.
+
+• Dispositivos pareados com o RelayPony 5 passam sozinhos para a criptografia pós-quântica, sem parear de novo
+• Nova opção em Avançado: Exigir pós-quântico
+• Este dispositivo não aparece mais na própria lista de dispositivos próximos
+• O backup da identidade não falha mais em celulares com pouca memória
+• Dispositivos com o RelayPony 3 não são mais compatíveis. Atualize-os para parear e enviar

@@ -10,7 +10,7 @@ enum class PeerTrust {
 }
 
 /**
- * Pairing decisions, all keyed on the recipient handle. This is what enforces the Phase 4
+ * Trust decisions, all keyed on the recipient handle. This is what enforces the Phase 4
  * security property: a discovered peer is only one-tap sendable if the exact handle it advertises
  * is already pinned. Spoofing a pinned device's *name* over mDNS does nothing, because the lookup
  * is by handle, and the attacker's handle was never pinned.
@@ -24,9 +24,4 @@ object Pairing {
     /** Whether a one-tap send to the peer advertising [advertisedHandle] is allowed. */
     fun canSendOneTap(advertisedHandle: String, store: TrustStore): Boolean =
         store.isPinned(advertisedHandle)
-
-    /** Pin a peer from a scanned QR payload. After this, that peer becomes one-tap sendable. */
-    fun pinScanned(payload: QrPayload, store: TrustStore) {
-        store.pin(payload.recipientHandle, payload.deviceName)
-    }
 }

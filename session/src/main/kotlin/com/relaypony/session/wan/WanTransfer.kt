@@ -31,6 +31,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  * sorted handles, so the only trigger a receiver needs is an incoming PonyDirect offer from a
  * *paired* peer.
  *
+ * 5.0 (PROTOCOL_v4.md section 7): signaling travels sealed, between private inboxes, and no other
+ * way. This device polls its inbox only, and a peer with no known inbox can't be sent to over the
+ * internet until the two are paired again.
+ *
  * Threading: all job bookkeeping lives on the main thread (delegate callbacks and channel callbacks
  * are posted there). The blocking serialize/decode run on their own daemon threads. Received stream
  * bytes accumulate in a concurrent map written on PonyDirect's single exec thread.
@@ -54,10 +58,6 @@ class WanTransfer(
     private val spoolDir: () -> File = { File(saveDir().parentFile ?: saveDir(), "wan-spool") },
     /** Receive ceilings. :app passes free space for the inbox volume. */
     private val limits: () -> TransferLimits = { TransferLimits.DEFAULT },
-    /** True once a peer has sent us a sealed blob (persisted by :app). Such a peer gets sealed
-     *  blobs only, and its plaintext RPS1 blobs are dropped as a downgrade. */
-    private val isSealedPeer: (String) -> Boolean = { false },
-    private val markSealedPeer: (String) -> Unit = {},
     /** 5.0: each paired device's post-quantum state (PROTOCOL_v4.md section 6). The default treats
      *  every peer as a 4.x device. */
     private val pq: PqLink = PqLink.NONE,
@@ -95,12 +95,14 @@ class WanTransfer(
     var onReceived: (ReceivedBatch) -> Unit = {}
 
     /**
-     * 4.0 private inboxes (PROTOCOL_v3.md section 5). The app implements these; the defaults keep
-     * 3.x behaviour (no inbox, handle addressing only). Called from background threads unless noted.
+     * Private inboxes (PROTOCOL_v3.md section 5). The app implements these; with the defaults
+     * nothing is polled and nothing can be sent. Called from background threads unless noted.
      */
     interface InboxHooks {
-        /** This device's inbox id, or null to not poll one (a 1.x relay without mailboxes). */
+        /** This device's inbox id, or null to not poll (local network only). */
         fun myInbox(): String? = null
+        /** False once this device's relay is known to have no mailboxes (a 1.x relay). */
+        fun relayUsable(): Boolean = true
         /** The relay client for this device's own relay, used to poll [myInbox]. */
         fun myRelayClient(): RelayClient? = null
         /** A paired peer's inbox and relay, if known. */
@@ -117,7 +119,7 @@ class WanTransfer(
     @Volatile var hooks: InboxHooks = object : InboxHooks {}
 
     /**
-     * A sealed message from this device's inbox (or its handle queue) that isn't signaling: pairing
+     * A sealed message from this device's inbox that isn't signaling: pairing
      * requests and ACKs and inbox announcements, as plaintext lines. Posted to main. The app hands
      * these to its PairingService.
      */
@@ -134,7 +136,6 @@ class WanTransfer(
     private val signaling = RelaySignaling(
         myHandle,
         sealer = { blob -> SealedSignal.seal(provider, blob, myScalar, myHandle, pq) },
-        sealedPeer = isSealedPeer,
         route = { peer -> hooks.route(peer) },
         mboxSender = { relay, inbox, bytes ->
             (hooks.clientFor(relay) ?: throw IllegalStateException("no relay client")).mboxSend(inbox, bytes)
@@ -266,6 +267,19 @@ class WanTransfer(
         val recipientOk = runCatching { provider.recipientFromQr(peerHandle.toByteArray(Charsets.UTF_8)) }.isSuccess
         if (!recipientOk) {
             onSendStatus(peerHandle, WanStatus(WanStatusKind.PREPARE_FAILED, arg = "not a valid device key"))
+            onSendFinished(peerHandle, false)
+            return
+        }
+        // 5.0: signaling goes to the peer's inbox and nowhere else. A relay without mailboxes can't
+        // carry it, and a device paired before inboxes existed (or by the 6-digit check) has none
+        // on record.
+        if (!hooks.relayUsable()) {
+            onSendStatus(peerHandle, WanStatus(WanStatusKind.RELAY_OUTDATED))
+            onSendFinished(peerHandle, false)
+            return
+        }
+        if (hooks.route(peerHandle) == null) {
+            onSendStatus(peerHandle, WanStatus(WanStatusKind.NO_ROUTE))
             onSendFinished(peerHandle, false)
             return
         }
@@ -468,41 +482,23 @@ class WanTransfer(
         if (!polling.compareAndSet(false, true)) return
         pollThread = Thread {
             while (polling.get()) {
-                val blobs = signaling.poll()
-                if (blobs.isNotEmpty()) main.post { ingest(blobs) }
                 val h = hooks
                 val box = h.myInbox()
                 if (box != null) {
                     val inboxed = runCatching { h.myRelayClient()?.mboxPoll(box) }.getOrNull().orEmpty()
-                    if (inboxed.isNotEmpty()) main.post { inboxed.forEach { handleSealed(it, viaInbox = true) } }
+                    if (inboxed.isNotEmpty()) main.post { inboxed.forEach { handleSealed(it) } }
                 }
                 try { Thread.sleep(1500) } catch (e: InterruptedException) { break }
             }
         }.apply { isDaemon = true; start() }
     }
 
-    /** Feed inbound blobs to the path, but only offers from *paired* peers; arm a per-peer
-     *  relay-receive fallback the first time a paired peer reaches out. Runs on the main thread. */
-    private fun ingest(blobs: List<String>) {
-        // Sealed blobs first, so a 4.0 peer is marked before its plaintext duplicate is looked at.
-        val (sealedLines, plainLines) = blobs.partition { it.startsWith(RelaySignaling.SEALED_LINE_PREFIX) }
-        for (line in sealedLines) {
-            val bytes = signaling.sealedPayload(line) ?: continue
-            handleSealed(bytes, viaInbox = false)
-        }
-        for (line in plainLines) {
-            val b = runCatching { SignalBlob.decode(line) }.getOrNull() ?: continue
-            if (b.to != myHandle || !isPinned(b.from)) continue     // trust gate
-            if (isSealedPeer(b.from)) continue                      // downgrade: this peer seals
-            accept(b)
-        }
-    }
-
     /**
-     * One sealed payload, from the handle queue or this device's inbox: open it, then dispatch on
-     * its plaintext prefix (PROTOCOL_v3.md section 6.1). Main thread.
+     * One sealed payload from this device's inbox: open it, then dispatch on its plaintext prefix
+     * (PROTOCOL_v3.md section 6.1). Signaling is fed to the path only from a *paired* peer, and the
+     * first offer arms a per-peer relay-receive fallback. Main thread.
      */
-    private fun handleSealed(bytes: ByteArray, viaInbox: Boolean) {
+    private fun handleSealed(bytes: ByteArray) {
         val plain = runCatching { com.relaypony.session.pairing.PairMessages.open(provider, identity, bytes) }.getOrNull() ?: return
         if (!plain.startsWith("${SealedSignal.PREFIX}|") && !plain.startsWith("${SealedSignal.PREFIX_V3}|")) {
             onInboxMessage(plain)
@@ -512,13 +508,7 @@ class WanTransfer(
         // sender, not a claimed one. It also refuses an RPS2 from a pair that is post-quantum.
         val b = runCatching { SealedSignal.parse(plain, myScalar, myHandle, pq) }.getOrNull() ?: return
         if (!isPinned(b.from)) return                               // trust gate
-        if (!isSealedPeer(b.from)) markSealedPeer(b.from)
-        val h = hooks
-        if (viaInbox) {
-            h.markPeerUsesMyInbox(b.from)
-        } else if (!h.peerUsesMyInbox(b.from) && !sendJobs.containsKey(b.from) && !recvJobs.containsKey(b.from)) {
-            announceInbox(b.from)   // a 4.0 peer still reaching us by handle: tell it our inbox
-        }
+        hooks.markPeerUsesMyInbox(b.from)
         accept(b)
     }
 
@@ -527,8 +517,8 @@ class WanTransfer(
         hooks.route(peer)?.let { RelayUrls.base(it.relay) } ?: RelayConfig.baseUrl
 
     /**
-     * Post an already-sealed message (an unpair notice, say) to [peer] in the background: to its
-     * inbox when a route is known, otherwise to its handle on this device's relay.
+     * Post an already-sealed message (an unpair notice, say) to [peer]'s inbox in the background.
+     * Dropped when no inbox is known for it.
      */
     fun sendSealed(peer: String, sealed: ByteArray) {
         Thread { runCatching { signaling.sendRaw(peer, sealed) } }.apply { isDaemon = true; start() }

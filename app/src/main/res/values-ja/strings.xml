@@ -90,7 +90,6 @@
     <string name="st_cleared">準備したファイルをクリアしました</string>
     <string name="st_read_failed">選択したファイルを読み取れませんでした</string>
     <string name="st_paired_with">%1$s とペアになりました</string>
-    <string name="st_pairing_failed">ペア設定に失敗しました: RelayPony QRではありません</string>
     <string name="st_received">%2$s から %1$d 件のファイルを受信しました</string>
     <string name="st_listening">%1$d で待機中、%2$s として通知中</string>
     <string name="st_discovering">ピアを探しています…</string>
@@ -210,11 +209,6 @@
     <string name="send_no_picker">このデバイスにはファイルブラウザがありません。代わりにスマホから送ってください。このデバイスでも受信はできます。</string>
     <string name="st_open_no_viewer">このデバイスのどのアプリでも %1$s を開けません。</string>
     <string name="wd_reason_wifi_off">Wi-Fi がオフになっています</string>
-    <string name="verify_title">%1$s とペア設定</string>
-    <string name="verify_code_label">確認コード</string>
-    <string name="verify_hint">%1$s に同じコードが表示されていれば、接続は検証済みです。</string>
-    <string name="verify_pair">このデバイスをペア設定</string>
-    <string name="verify_action">確認してペア設定</string>
     <string name="wd_hotspot_conflict">先にホットスポットをオフにしてください。スマホはホットスポットの共有と Wi-Fi Direct の使用を同時にはできません。</string>
     <string name="rec_reachable_title">この電話への接続先</string>
     <string name="rec_reachable_hint">他のデバイスがこの電話を見つけられない場合は、そのデバイスの「アドレスで送信」にいずれかを入力してください。</string>
@@ -237,9 +231,6 @@
     <string name="pair_qr_body">もう一方のデバイスでペアアイコン、スキャンの順にタップし、このコードに向けてください。</string>
     <string name="pair_qr_expires">コードの有効期限: あと %1$s</string>
     <string name="pair_qr_refresh">新しいコード</string>
-    <string name="pair_qr_show_legacy">相手が RelayPony 3 の場合は、旧形式のコードを表示</string>
-    <string name="pair_qr_legacy_body">RelayPony 3 のままのデバイス向けです。ペア設定は一方向のみで、そのデバイスからこのデバイスへ送信できます。双方向でペア設定するには RelayPony 4 にアップデートしてください。</string>
-    <string name="pair_qr_show_new">現在のコードを表示</string>
     <string name="pair_cam_why">RelayPony がカメラを使うのは、もう一方のデバイスのペアリングコードを読み取るときだけです。</string>
     <string name="pair_cam_allow">カメラを許可</string>
     <string name="pair_cam_denied">RelayPony のカメラへのアクセスがオフです。設定でオンにするか、代わりに単語コードでペア設定してください。</string>
@@ -278,7 +269,6 @@
     <string name="pair_done_title">%1$s とペア設定しました</string>
     <string name="pair_done_body">近くでもインターネット経由でも、互いに送信できるようになりました。</string>
     <string name="pair_done_sending">ファイルを送信しています。</string>
-    <string name="pair_done_one_way">%1$s は古い RelayPony を使っているため、このペア設定は一方向です。あなたから送信できます。双方向でペア設定するには RelayPony 4 にアップデートしてください。</string>
     <string name="pair_declined">%1$s でペア設定がキャンセルされました。</string>
     <string name="pair_declined_unnamed">もう一方のデバイスでペア設定がキャンセルされました。</string>
     <string name="pair_no_answer">%1$s が時間内に確認しませんでした。もう一度お試しください。</string>
@@ -363,9 +353,6 @@
     <string name="adv_rotate_body">このデバイスにリレー上の新しいプライベート受信箱を割り当てます。ペア設定済みのデバイスは、次にあなたが送信したときにそれを知ります。それまでは、相手からインターネット経由で送られたものが届かない場合があります。</string>
     <string name="adv_rotate_confirm">新しい受信箱を作成</string>
     <string name="adv_rotate_done">このデバイスに新しい受信箱ができました。</string>
-    <string name="adv_verify_title">近くのデバイスとコードでペア設定</string>
-    <string name="adv_verify_body">RelayPony 3 のままのデバイス向けです。両方の画面に6桁のコードが表示されます。相手が RelayPony 4 の場合は、QRコードか単語コードのほうが安全です。</string>
-    <string name="adv_verify_none">現在、近くにペア設定されていないデバイスはありません。</string>
     <string name="rec_unpaired_label">%1$s (未ペア設定)</string>
     <string name="xfer_refused">%1$s ではこのデバイスがペア設定されていません。2台をもう一度ペア設定してから再試行してください。</string>
     <string name="xfer_relay_hint">それでも失敗する場合は、接続状況か、詳細設定のリレーサーバーを確認してください。</string>
@@ -416,4 +403,9 @@
     <string name="sendto_not_here">このネットワークにありません</string>
     <string name="xfer_lan_only">%1$s はこのネットワークにありません。「ローカルネットワークのみ」がオンです。</string>
     <string name="pair_word_lan_only">単語コードはリレーを経由するため、「ローカルネットワークのみ」がオンの間は使えません。QRコードでペア設定してください。</string>
+    <!-- 5.0: RelayPony 3 compatibility removed -->
+    <string name="pair_old_code">このコードは RelayPony 3 のもので、このバージョンとはペア設定できなくなりました。もう一方のデバイスの RelayPony をアップデートしてから、新しいコードをスキャンしてください。</string>
+    <string name="wan_no_route">このペア設定はインターネット経由では使えません。QRコードか単語コードで、2台をもう一度ペア設定してください。</string>
+    <string name="xfer_no_route">%1$s とのこのペア設定は、同じネットワーク内でのみ使えます。インターネット経由で送信するには、QRコードか単語コードで2台をもう一度ペア設定してください。</string>
+    <string name="wan_relay_outdated">お使いのリレーサーバーは古く、インターネット経由の転送に対応していません。アップデートするか、詳細設定でリレーサーバーをリセットしてください。同じネットワーク内での送信は引き続き使えます。</string>
 </resources>

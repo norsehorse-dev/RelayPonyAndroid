@@ -23,7 +23,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
@@ -119,7 +118,6 @@ fun AdvancedScreen(controller: TransferController) {
             }
             Switch(checked = controller.requirePq.value, onCheckedChange = { controller.setRequirePq(it) })
         }
-        VerifyNearbySection(controller)
 
         HorizontalDivider()
 
@@ -413,58 +411,6 @@ private fun PairedDevicesSection(controller: TransferController) {
                 }) { Text(stringResource(R.string.set_unpair_confirm), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.pair_cancel)) } },
-        )
-    }
-}
-
-/**
- * The older 6-digit check for a device discovered on this network (PROTOCOL_v3 compatibility with
- * RelayPony 3). Both handles come from discovery, so the code proves less than a QR or word code;
- * it stays here for devices that can't do either.
- */
-@Composable
-private fun VerifyNearbySection(controller: TransferController) {
-    val revision = controller.trustRevision.intValue
-    val unpaired = controller.peers.filter { revision >= 0 && !controller.isPinned(it.recipientHandle) }
-    Text(stringResource(R.string.adv_verify_title), style = MaterialTheme.typography.titleSmall)
-    Text(stringResource(R.string.adv_verify_body), style = MaterialTheme.typography.bodySmall)
-    if (unpaired.isEmpty()) {
-        Text(stringResource(R.string.adv_verify_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    unpaired.forEach { peer ->
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(peer.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                TextButton(onClick = { controller.stageDiscovered(peer) }) { Text(stringResource(R.string.verify_action)) }
-            }
-        }
-    }
-
-    controller.pendingVerify.value?.let { pv ->
-        AlertDialog(
-            onDismissRequest = { controller.dismissVerify() },
-            title = { Text(stringResource(R.string.verify_title, pv.name)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.verify_code_label), style = MaterialTheme.typography.labelMedium)
-                    Text(
-                        pv.sas,
-                        style = MaterialTheme.typography.displaySmall.copy(fontFamily = FontFamily.Monospace),
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(stringResource(R.string.verify_hint, pv.name), style = MaterialTheme.typography.bodySmall)
-                    Text(pv.handle, style = MaterialTheme.typography.bodySmall)
-                }
-            },
-            confirmButton = {
-                Button(onClick = { controller.confirmVerify() }) { Text(stringResource(R.string.verify_pair)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { controller.dismissVerify() }) { Text(stringResource(R.string.pair_cancel)) }
-            },
         )
     }
 }

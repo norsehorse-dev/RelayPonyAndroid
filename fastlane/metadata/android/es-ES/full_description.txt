@@ -1,13 +1,14 @@
 Envía archivos de un dispositivo a otro, en privado. RelayPony es una app de transferencia de archivos cifrada para fotos, vídeos, documentos, carpetas, texto y enlaces. Empareja dos dispositivos una vez y luego envía entre ellos por Wi-Fi o por internet. Sin cuenta, sin registro, sin copia de tus archivos en la nube.
 
 UNA ALTERNATIVA A AIRDROP PARA ANDROID QUE TAMBIÉN FUNCIONA CON IPHONE
-RelayPony 4 en Android y en iPhone se emparejan y se envían archivos entre sí. De Android a Android, de Android a iPhone, de móvil a tablet: la misma app, el mismo emparejamiento.
+RelayPony en Android y en iPhone se emparejan y se envían archivos entre sí. De Android a Android, de Android a iPhone, de móvil a tablet: la misma app, el mismo emparejamiento.
 
 CÓMO FUNCIONA
 Empareja dos dispositivos escaneando un código QR o escribiendo un código de palabras corto. A partir de ahí, elige qué enviar y toca el dispositivo. Los dispositivos cercanos se conectan directamente por tu red Wi-Fi. Los dispositivos en redes distintas se conectan por internet, directamente cuando pueden, o a través de un relay que solo ve datos cifrados.
 
 POR QUÉ RELAYPONY
 • Cifrado de extremo a extremo con el estándar de cifrado age. Solo el dispositivo emparejado puede abrir lo que envías.
+• Emparejamiento poscuántico. Dos dispositivos con RelayPony 5 añaden solos claves ML-KEM-768 a su emparejamiento, así que una transferencia grabada hoy sigue siendo privada frente a un futuro ordenador cuántico.
 • Sin cuenta, sin registro, sin almacenamiento en la nube. El relay pasa los datos cifrados y no guarda nada.
 • Solo los dispositivos emparejados pueden enviarte archivos. Cualquier otro se rechaza y queda en una lista, por si quieres emparejarte con él.
 • Transferencia de archivos por Wi-Fi sin límite de tamaño impuesto por la app. Envía una foto o toda tu biblioteca de vídeos.

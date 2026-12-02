@@ -8,8 +8,8 @@ import java.net.URL
 
 /**
  * Relay 2.0 client ops (PROTOCOL_v3.md section 8): feature detection, private mailboxes and
- * word-code nameplates. Blocking; call off the main thread. Signaling send/poll by handle stays in
- * [RelaySignaling].
+ * word-code nameplates. Blocking; call off the main thread. These are the only relay ops 5.0 uses
+ * besides the stream fallback: the older send and poll by handle are gone.
  *
  * Every payload crosses the relay as standard base64 of the message bytes, so callers pass and get
  * raw bytes here.
@@ -32,6 +32,17 @@ class RelayClient(baseUrl: String = RelayConfig.baseUrl) {
         if (!o.optBoolean("ok")) return null
         val arr = o.optJSONArray("features") ?: JSONArray()
         return Info(o.optString("version"), (0 until arr.length()).map { arr.getString(it) }.toSet())
+    }
+
+    /**
+     * Whether this relay has mailboxes: true or false once it has answered, null when it couldn't
+     * be reached. A 1.x relay answers the `info` op with an error, which reads as false.
+     */
+    fun hasMailboxes(): Boolean? {
+        val o = post(JSONObject().put("op", "info")) ?: return null
+        if (!o.optBoolean("ok")) return false
+        val arr = o.optJSONArray("features") ?: return false
+        return (0 until arr.length()).any { arr.optString(it) == "mbox" }
     }
 
     fun mboxSend(mailbox: String, payload: ByteArray) {

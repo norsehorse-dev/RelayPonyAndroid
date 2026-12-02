@@ -7,6 +7,7 @@ import com.relaypony.pake.WordCodePairing
 import com.relaypony.session.pairing.PairingFlow
 import com.relaypony.session.pairing.PairingService
 import com.relaypony.session.pairing.PakeDetails
+import com.relaypony.session.pairing.OldPairingCodeException
 import com.relaypony.session.pairing.QrPayloadV2
 import com.relaypony.session.wan.RelayUrls
 import kotlin.concurrent.thread
@@ -121,7 +122,7 @@ class PairingController(
         data class Confirm(val pending: PairingFlow.Shower.Pending) : Prompt()
         /** This device scanned a QR and waits for the other to confirm. */
         class Waiting(val name: String, val code: String, val nonceB: ByteArray) : Prompt()
-        data class Paired(val name: String, val oneWay: Boolean, val sending: Boolean) : Prompt()
+        data class Paired(val name: String, val sending: Boolean) : Prompt()
         data class Declined(val name: String) : Prompt()
         data class NoAnswer(val name: String) : Prompt()
         data class Problem(val text: UiText) : Prompt()
@@ -141,6 +142,8 @@ class PairingController(
         if (prompt.value != null) return
         try {
             service.onScanned(text)
+        } catch (e: OldPairingCodeException) {
+            setPrompt(Prompt.Problem(UiText(R.string.pair_old_code)))
         } catch (e: IllegalArgumentException) {
             val own = text.contains(myHandle)
             setPrompt(Prompt.Problem(UiText(if (own) R.string.pair_own_code else R.string.pair_not_a_code)))
@@ -161,8 +164,7 @@ class PairingController(
                     }
                 }, PairingFlow.VALIDITY_MS)
             }
-            is PairingService.Event.Paired -> pinned(ev.handle, ev.name, oneWay = false)
-            is PairingService.Event.PairedOneWay -> pinned(ev.handle, ev.name, oneWay = true)
+            is PairingService.Event.Paired -> pinned(ev.handle, ev.name)
             is PairingService.Event.Declined -> setPrompt(Prompt.Declined((prompt.value as? Prompt.Waiting)?.name ?: ""))
             is PairingService.Event.RouteUpdated -> Unit
             is PairingService.Event.Unpaired -> {
@@ -195,12 +197,12 @@ class PairingController(
         }
     }
 
-    private fun pinned(handle: String, name: String, oneWay: Boolean) {
+    private fun pinned(handle: String, name: String) {
         onPinned(handle, name)
         val send = sendAfterPair
         sendAfterPair = false
         sheetOpen.value = false
-        setPrompt(Prompt.Paired(name, oneWay, send))
+        setPrompt(Prompt.Paired(name, send))
         if (send) onPairAndSend(handle)
     }
 
@@ -280,7 +282,7 @@ class PairingController(
             is WordCodePairing.Result.Paired -> {
                 word.value = null
                 pinWordCodePeer(result.peer)
-                pinned(result.peer.handle, result.peer.name, oneWay = false)
+                pinned(result.peer.handle, result.peer.name)
             }
             WordCodePairing.Result.Mismatch -> word.value = WordCode.Failed(UiText(R.string.word_mismatch))
             WordCodePairing.Result.Timeout -> word.value = WordCode.Failed(UiText(R.string.word_timeout))

@@ -92,7 +92,6 @@
     <string name="st_cleared">Cleared staged files</string>
     <string name="st_read_failed">Couldn\'t read the selected file(s)</string>
     <string name="st_paired_with">Paired with %1$s</string>
-    <string name="st_pairing_failed">Pairing failed: not a RelayPony QR</string>
     <string name="st_received">Received %1$d file(s) from %2$s</string>
     <string name="st_listening">Listening on %1$d, advertising as %2$s</string>
     <string name="st_discovering">Discovering peers\u2026</string>
@@ -142,11 +141,6 @@
     <!-- Feedback & support (Update 2) -->
 
     <!-- Verify before pairing (A2) -->
-    <string name="verify_title">Pair with %1$s</string>
-    <string name="verify_code_label">Verification code</string>
-    <string name="verify_hint">If %1$s shows this same code, the connection is verified.</string>
-    <string name="verify_pair">Pair this device</string>
-    <string name="verify_action">Verify &amp; pair</string>
 
     <!-- Wi-Fi Direct: the radio cannot be a hotspot and a P2P device at the same time. -->
     <string name="wd_hotspot_conflict">Turn off your hotspot first. A phone can\'t share a hotspot and use Wi-Fi Direct at the same time.</string>
@@ -256,9 +250,6 @@
     <string name="pair_qr_body">On the other device, tap the pair icon, then Scan, and point it at this code.</string>
     <string name="pair_qr_expires">Code expires in %1$s</string>
     <string name="pair_qr_refresh">New code</string>
-    <string name="pair_qr_show_legacy">Other device on RelayPony 3? Show the older code</string>
-    <string name="pair_qr_legacy_body">For a device still on RelayPony 3. It pairs one way: that device can send to this one. Update it to RelayPony 4 to pair both ways.</string>
-    <string name="pair_qr_show_new">Show the current code</string>
     <string name="pair_cam_why">RelayPony uses the camera only to read the other device\'s pairing code.</string>
     <string name="pair_cam_allow">Allow camera</string>
     <string name="pair_cam_denied">Camera access is off for RelayPony. Turn it on in settings, or pair with a word code instead.</string>
@@ -298,7 +289,6 @@
     <string name="pair_done_title">Paired with %1$s</string>
     <string name="pair_done_body">You can send to each other now, nearby or over the internet.</string>
     <string name="pair_done_sending">Sending your files now.</string>
-    <string name="pair_done_one_way">%1$s is on an older RelayPony, so this pairing is one way: you can send to it. Update it to RelayPony 4 to pair both ways.</string>
     <string name="pair_declined">Pairing was cancelled on %1$s.</string>
     <string name="pair_declined_unnamed">Pairing was cancelled on the other device.</string>
     <string name="pair_no_answer">%1$s didn\'t confirm in time. Try again.</string>
@@ -385,9 +375,6 @@
     <string name="adv_rotate_body">Give this device a new private relay inbox. Paired devices learn it the next time you send to them. Until then, sends from them over the internet may not arrive.</string>
     <string name="adv_rotate_confirm">Make a new inbox</string>
     <string name="adv_rotate_done">This device has a new inbox.</string>
-    <string name="adv_verify_title">Pair by code with a nearby device</string>
-    <string name="adv_verify_body">For devices still on RelayPony 3. Both screens show a 6-digit code. A QR code or word code is stronger when the other device has RelayPony 4.</string>
-    <string name="adv_verify_none">No unpaired devices nearby right now.</string>
     <!-- 4.0 paired-only receive and guidance (P3) -->
     <string name="rec_unpaired_label">%1$s (not paired)</string>
     <string name="xfer_refused">%1$s doesn\'t have this device paired. Pair the two again, then try again.</string>
@@ -439,4 +426,9 @@
     <string name="sendto_not_here">Not on this network</string>
     <string name="xfer_lan_only">%1$s isn\'t on this network, and Local network only is on.</string>
     <string name="pair_word_lan_only">Word codes go through the relay, so they are off while Local network only is on. Pair with a QR code instead.</string>
+    <!-- 5.0: RelayPony 3 compatibility removed -->
+    <string name="pair_old_code">That code is from RelayPony 3, which can no longer pair with this version. Update RelayPony on the other device, then scan its new code.</string>
+    <string name="wan_no_route">This pairing can\'t be used over the internet. Pair the two devices again with a QR code or word code.</string>
+    <string name="xfer_no_route">This pairing with %1$s only works on the same network. Pair the two again with a QR code or word code to send over the internet.</string>
+    <string name="wan_relay_outdated">Your relay server is too old for internet transfers. Update it, or reset the relay server in Advanced. Sending on the same network still works.</string>
 </resources>

@@ -52,8 +52,6 @@ class PairingService(
         data class Paired(val handle: String, val name: String) : Event()
         /** The other side cancelled (or an ACK said no). */
         data class Declined(val handle: String) : Event()
-        /** A one-way v1 pin (scanned a 3.x QR). */
-        data class PairedOneWay(val handle: String, val name: String) : Event()
         /** A paired device told us its new inbox. */
         data class RouteUpdated(val handle: String) : Event()
         /** A paired device unpaired this one (section 4.7). Its pin and route are already gone. */
@@ -70,20 +68,16 @@ class PairingService(
 
     fun qrRemainingMs(): Long = shower.remainingMs(now())
 
-    /** Handle a scanned QR. Throws IllegalArgumentException for anything that isn't a pairing QR. */
+    /**
+     * Handle a scanned QR. Throws [OldPairingCodeException] for a RelayPony 3 code and
+     * IllegalArgumentException for anything else that isn't a pairing QR.
+     */
     fun onScanned(text: String) {
-        when (val qr = ScannedQr.decode(text)) {
-            is ScannedQr.V1 -> {
-                Pairing.pinScanned(qr.payload, trust)
-                onEvent(Event.PairedOneWay(qr.payload.recipientHandle, qr.payload.deviceName))
-            }
-            is ScannedQr.V2 -> {
-                val (req, out) = scanner.request(qr.payload, myHandle, myName(), myInbox(), myRelay(), now())
-                val sealed = PairMessages.seal(provider, qr.payload.recipientHandle, req.encode())
-                mailer.send(qr.payload.recipientHandle, qr.payload.relay, qr.payload.inboxId, sealed)
-                onEvent(Event.Waiting(qr.payload.deviceName, out.code, out.nonceB))
-            }
-        }
+        val qr = ScannedQr.decode(text)
+        val (req, out) = scanner.request(qr, myHandle, myName(), myInbox(), myRelay(), now())
+        val sealed = PairMessages.seal(provider, qr.recipientHandle, req.encode())
+        mailer.send(qr.recipientHandle, qr.relay, qr.inboxId, sealed)
+        onEvent(Event.Waiting(qr.deviceName, out.code, out.nonceB))
     }
 
     /** The user on the QR-showing side answered a [Event.Request]. */

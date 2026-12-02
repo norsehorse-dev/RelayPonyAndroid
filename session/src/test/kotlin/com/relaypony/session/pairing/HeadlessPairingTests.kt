@@ -3,6 +3,7 @@ package com.relaypony.session.pairing
 import com.relaypony.crypto.AgeProvider
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -198,12 +199,13 @@ class HeadlessPairingTests {
     }
 
     @Test
-    fun legacyV1Qr_pinsOneWay() {
+    fun relayPony3Qr_isRefused_andPinsNothing() {
         val relays = FakeRelays()
         val b = Client("B", "", relays)
-        val legacy = QrPayload(1, 0x01, "age1q73he0q5yzfu3d64msd3p6rvksnrwjk3d2598mgtmlqt9wrdr37q2vrn72", "Old Phone").encode()
-        b.service.onScanned(legacy)
-        assertTrue(b.events.single() is PairingService.Event.PairedOneWay)
-        assertTrue(b.trust.isPinned("age1q73he0q5yzfu3d64msd3p6rvksnrwjk3d2598mgtmlqt9wrdr37q2vrn72"))
+        val old = "RP1|01|age1q73he0q5yzfu3d64msd3p6rvksnrwjk3d2598mgtmlqt9wrdr37q2vrn72|Old+Phone"
+        assertThrows(OldPairingCodeException::class.java) { b.service.onScanned(old) }
+        assertTrue(b.events.isEmpty())
+        assertFalse(b.trust.isPinned("age1q73he0q5yzfu3d64msd3p6rvksnrwjk3d2598mgtmlqt9wrdr37q2vrn72"))
+        assertTrue(b.trust.all().isEmpty())
     }
 }

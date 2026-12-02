@@ -90,7 +90,6 @@
     <string name="st_cleared">Archivos preparados borrados</string>
     <string name="st_read_failed">No se pudieron leer los archivos seleccionados</string>
     <string name="st_paired_with">Emparejado con %1$s</string>
-    <string name="st_pairing_failed">Error de emparejamiento: no es un QR de RelayPony</string>
     <string name="st_received">%1$d archivo(s) recibido(s) de %2$s</string>
     <string name="st_listening">Escuchando en %1$d, anunciando como %2$s</string>
     <string name="st_discovering">Buscando pares…</string>
@@ -210,11 +209,6 @@
     <string name="send_no_picker">En este dispositivo no hay un explorador de archivos. Envía desde tu teléfono. Este dispositivo aún puede recibir.</string>
     <string name="st_open_no_viewer">Ninguna app de este dispositivo puede abrir %1$s.</string>
     <string name="wd_reason_wifi_off">El Wi-Fi está desactivado</string>
-    <string name="verify_title">Emparejar con %1$s</string>
-    <string name="verify_code_label">Código de verificación</string>
-    <string name="verify_hint">Si %1$s muestra este mismo código, la conexión está verificada.</string>
-    <string name="verify_pair">Emparejar este dispositivo</string>
-    <string name="verify_action">Verificar y emparejar</string>
     <string name="wd_hotspot_conflict">Desactiva primero tu punto de acceso. Un teléfono no puede compartir un punto de acceso y usar Wi-Fi Direct a la vez.</string>
     <string name="rec_reachable_title">Contacta este teléfono en</string>
     <string name="rec_reachable_hint">Si el otro dispositivo no encuentra este teléfono, escribe una de estas direcciones en su \"Enviar por dirección\".</string>
@@ -237,9 +231,6 @@
     <string name="pair_qr_body">En el otro dispositivo, toca el icono de emparejar, luego Escanear, y apunta a este código.</string>
     <string name="pair_qr_expires">El código caduca en %1$s</string>
     <string name="pair_qr_refresh">Nuevo código</string>
-    <string name="pair_qr_show_legacy">¿El otro dispositivo usa RelayPony 3? Muestra el código antiguo</string>
-    <string name="pair_qr_legacy_body">Para un dispositivo que aún usa RelayPony 3. Empareja en un solo sentido: ese dispositivo puede enviar a este. Actualízalo a RelayPony 4 para emparejar en ambos sentidos.</string>
-    <string name="pair_qr_show_new">Mostrar el código actual</string>
     <string name="pair_cam_why">RelayPony usa la cámara solo para leer el código de emparejamiento del otro dispositivo.</string>
     <string name="pair_cam_allow">Permitir cámara</string>
     <string name="pair_cam_denied">El acceso a la cámara está desactivado para RelayPony. Actívalo en los ajustes o empareja con un código de palabras.</string>
@@ -278,7 +269,6 @@
     <string name="pair_done_title">Emparejado con %1$s</string>
     <string name="pair_done_body">Ya pueden enviarse archivos entre sí, cerca o por internet.</string>
     <string name="pair_done_sending">Enviando tus archivos ahora.</string>
-    <string name="pair_done_one_way">%1$s usa una versión antigua de RelayPony, así que este emparejamiento es en un solo sentido: puedes enviarle archivos. Actualízalo a RelayPony 4 para emparejar en ambos sentidos.</string>
     <string name="pair_declined">Se canceló el emparejamiento en %1$s.</string>
     <string name="pair_declined_unnamed">Se canceló el emparejamiento en el otro dispositivo.</string>
     <string name="pair_no_answer">%1$s no confirmó a tiempo. Inténtalo de nuevo.</string>
@@ -363,9 +353,6 @@
     <string name="adv_rotate_body">Da a este dispositivo un nuevo buzón privado en el relay. Los dispositivos emparejados lo conocerán la próxima vez que les envíes algo. Hasta entonces, puede que sus envíos por internet no lleguen.</string>
     <string name="adv_rotate_confirm">Crear un buzón nuevo</string>
     <string name="adv_rotate_done">Este dispositivo tiene un buzón nuevo.</string>
-    <string name="adv_verify_title">Emparejar por código con un dispositivo cercano</string>
-    <string name="adv_verify_body">Para dispositivos que aún usan RelayPony 3. Ambas pantallas muestran un código de 6 dígitos. Un código QR o un código de palabras es más seguro si el otro dispositivo tiene RelayPony 4.</string>
-    <string name="adv_verify_none">No hay dispositivos sin emparejar cerca en este momento.</string>
     <string name="rec_unpaired_label">%1$s (sin emparejar)</string>
     <string name="xfer_refused">%1$s no tiene este dispositivo emparejado. Empareja los dos de nuevo y vuelve a intentarlo.</string>
     <string name="xfer_relay_hint">Si sigue fallando, revisa tu conexión o el servidor de retransmisión en Avanzado.</string>
@@ -416,4 +403,9 @@
     <string name="sendto_not_here">No está en esta red</string>
     <string name="xfer_lan_only">%1$s no está en esta red, y Solo red local está activado.</string>
     <string name="pair_word_lan_only">Los códigos de palabras pasan por el relay, así que están desactivados mientras Solo red local está activado. Empareja con un código QR.</string>
+    <!-- 5.0: RelayPony 3 compatibility removed -->
+    <string name="pair_old_code">Ese código es de RelayPony 3, que ya no se puede emparejar con esta versión. Actualiza RelayPony en el otro dispositivo y escanea su código nuevo.</string>
+    <string name="wan_no_route">Este emparejamiento no sirve por internet. Empareja los dos dispositivos de nuevo con un código QR o un código de palabras.</string>
+    <string name="xfer_no_route">Este emparejamiento con %1$s solo funciona en la misma red. Empareja los dos de nuevo con un código QR o un código de palabras para enviar por internet.</string>
+    <string name="wan_relay_outdated">Tu servidor de retransmisión es demasiado antiguo para las transferencias por internet. Actualízalo o restablece el servidor de retransmisión en Avanzado. Enviar en la misma red sigue funcionando.</string>
 </resources>

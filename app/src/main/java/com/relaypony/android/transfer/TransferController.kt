@@ -47,9 +47,7 @@ import com.relaypony.session.SocketTransfer
 import com.relaypony.session.WifiIdent
 import com.relaypony.session.inbox.ReceivedFile
 import com.relaypony.session.pairing.Pairing
-import com.relaypony.session.pairing.Sas
 import java.util.Locale
-import com.relaypony.session.pairing.QrPayload
 import com.relaypony.transport.Beacon
 import com.relaypony.session.wan.RelayConfig
 import com.relaypony.session.wan.RelayUrls
@@ -121,13 +119,6 @@ class TransferController(context: Context) {
         override fun k5(peer: String, info: String): ByteArray? = pqExchange.k5(peer, info)
         override fun requirePq(): Boolean = this@TransferController.requirePq.value
     }
-
-    /** Peers seen sending sealed (4.0) WAN signaling. They get sealed blobs only, and plaintext
-     *  blobs claiming to be from them are dropped. Kept apart from the trust store so the pinned
-     *  model and its backups don't change. */
-    private val sealedPeers = appContext.getSharedPreferences("relaypony_sealed_peers", Context.MODE_PRIVATE)
-    private fun isSealedPeer(handle: String): Boolean = sealedPeers.getBoolean(handle, false)
-    private fun markSealedPeer(handle: String) { sealedPeers.edit().putBoolean(handle, true).apply() }
 
     /** WAN-direct relay base URL (self-host override), persisted across launches. */
     var relayServer: String
@@ -275,6 +266,8 @@ class TransferController(context: Context) {
         WanStatusKind.CANCELLED -> str(R.string.wan_cancelled)
         WanStatusKind.PQ_PENDING -> str(R.string.wan_pq_pending)
         WanStatusKind.PQ_REQUIRED -> str(R.string.wan_pq_required)
+        WanStatusKind.NO_ROUTE -> str(R.string.wan_no_route)
+        WanStatusKind.RELAY_OUTDATED -> str(R.string.wan_relay_outdated)
     }
 
     /** The idle status string in the persisted in-app language, read directly from settings so it does
@@ -374,8 +367,6 @@ class TransferController(context: Context) {
             saveDir = { File(appContext.filesDir, "inbox") },
             isPinned = { trustStore.isPinned(it) },
             limits = { receiveLimits() },
-            isSealedPeer = { isSealedPeer(it) },
-            markSealedPeer = { markSealedPeer(it) },
             pq = pqLink,
             main = LooperMainThread(),
         ).apply {
@@ -423,15 +414,28 @@ class TransferController(context: Context) {
     private fun relayClient(normalized: String): RelayClient =
         relayClients.getOrPut(normalized) { RelayClient(RelayUrls.base(normalized)) }
 
-    /** Whether this device's relay has mailboxes (relay 2.0). Null until the first check answers. */
+    /**
+     * Whether this device's relay has mailboxes (relay 2.0). Null until the relay has answered:
+     * 5.0 reaches the relay through mailboxes only, so "couldn't ask" must not read as "no", or
+     * a launch with no connection would leave internet transfers off until the next launch.
+     */
     @Volatile var relayHasMailboxes: Boolean? = null
         private set
 
+    private val relayCheckRunning = java.util.concurrent.atomic.AtomicBoolean(false)
+
     private fun checkRelayFeatures() {
         if (lanOnly.value) return
+        if (!relayCheckRunning.compareAndSet(false, true)) return
+        val relay = myRelay
         thread(name = "relaypony-relay-info") {
-            val info = relayClient(myRelay).info()
-            relayHasMailboxes = info?.hasMailboxes ?: false
+            try {
+                val answer = relayClient(relay).hasMailboxes()
+                // The relay setting may have changed while this was in flight.
+                if (relay == myRelay && !lanOnly.value) relayHasMailboxes = answer
+            } finally {
+                relayCheckRunning.set(false)
+            }
         }
     }
 
@@ -586,12 +590,16 @@ class TransferController(context: Context) {
 
     init {
         wan.hooks = object : WanTransfer.InboxHooks {
-            override fun myInbox(): String? = if (relayHasMailboxes == true && !lanOnly.value) myInboxId else null
+            override fun myInbox(): String? = if (relayHasMailboxes != false && !lanOnly.value) myInboxId else null
+            override fun relayUsable(): Boolean {
+                if (relayHasMailboxes == null) checkRelayFeatures()
+                return relayHasMailboxes != false
+            }
             override fun myRelayClient(): RelayClient = relayClient(myRelay)
             override fun route(peer: String): PeerRoute? = peerRoutes.get(peer)
             override fun clientFor(relay: String): RelayClient = relayClient(relay)
             override fun announcement(peer: String): ByteArray? =
-                if (relayHasMailboxes == true && !lanOnly.value && trustStore.isPinned(peer)) pairing.inboxAnnouncement(peer) else null
+                if (relayHasMailboxes != false && !lanOnly.value && trustStore.isPinned(peer)) pairing.inboxAnnouncement(peer) else null
             override fun peerUsesMyInbox(peer: String): Boolean = inboxUsers.getBoolean(peer, false)
             override fun markPeerUsesMyInbox(peer: String) { inboxUsers.edit().putBoolean(peer, true).apply() }
         }
@@ -610,9 +618,6 @@ class TransferController(context: Context) {
         acceptUnpaired.value = on
         settings.edit().putBoolean(KEY_ACCEPT_UNPAIRED, on).apply()
     }
-
-    /** Paired devices seen sending a tagged HELLO. From then on an untagged one from them is a downgrade. */
-    private val taggedPeers = appContext.getSharedPreferences("relaypony_tagged_peers", Context.MODE_PRIVATE)
 
     /** Tags already accepted, so a captured HELLO can't be used twice. Hex tag to time seen. */
     private val seenTags = HashMap<String, Long>()
@@ -642,15 +647,11 @@ class TransferController(context: Context) {
                 if (requirePq.value || pqExchange.mode(from) != PqMode.CLASSIC) return REFUSE_PQ
                 HelloAuth.verify(myScalar, myHandle, from, auth, now)
             }
-            if (verified && firstUseOf(auth.tag, now)) {
-                if (!taggedPeers.getBoolean(from, false)) taggedPeers.edit().putBoolean(from, true).apply()
-                return null
-            }
+            if (verified && firstUseOf(auth.tag, now)) return null
             return refuse(hello)
         }
-        // A paired 3.x device sends no tag. Once a device has tagged, an untagged HELLO claiming
-        // to be it is refused.
-        if (pinned && !taggedPeers.getBoolean(from, false)) return null
+        // 5.0 (PROTOCOL_v4.md section 7): a paired device always tags its HELLO. One that claims a
+        // paired handle with no tag is refused, where 4.x still took it from a RelayPony 3 device.
         if (!pinned && acceptUnpaired.value) return null
         return refuse(hello)
     }
@@ -683,21 +684,16 @@ class TransferController(context: Context) {
     }
 
     /**
-     * Unpair [handle] (PROTOCOL_v3.md section 4.7). The notice goes out best effort by every path:
-     * the peer's inbox, its handle queue on this device's relay, and the LAN when it is discovered.
-     * Then the pin and route are dropped here.
+     * Unpair [handle] (PROTOCOL_v3.md section 4.7). The notice goes out best effort by both paths:
+     * the peer's inbox and the LAN when it is discovered. Then the pin and route are dropped here.
      */
     fun unpair(handle: String) {
         val notice = runCatching { pairing.unpairNotice(handle) }.getOrNull()
         val route = peerRoutes.get(handle)
         pairing.forget(handle)
         if (notice != null) {
-            if (!lanOnly.value) {
-                if (route != null) {
-                    thread(name = "relaypony-unpair") { runCatching { relayClient(route.relay).mboxSend(route.inboxId, notice) } }
-                }
-                // The route is gone now, so this one goes to the handle queue.
-                wan.sendSealed(handle, notice)
+            if (!lanOnly.value && route != null) {
+                thread(name = "relaypony-unpair") { runCatching { relayClient(route.relay).mboxSend(route.inboxId, notice) } }
             }
             deliverPairOverLan(handle, notice)
         }
@@ -841,9 +837,6 @@ class TransferController(context: Context) {
     }
 
     fun peerKey(peer: NsdDiscovery.Peer): String = "${peer.host}:${peer.port}"
-
-    fun myQrText(): String =
-        QrPayload(QrPayload.CURRENT_VERSION, provider.schemeId, myHandle, deviceName).encode()
 
     fun isPinned(handle: String): Boolean = trustStore.isPinned(handle)
 
@@ -1071,56 +1064,6 @@ class TransferController(context: Context) {
             return
         }
         setPendingShare(files)
-    }
-
-    /** A peer held for verification before it is trusted (A2). The SAS is derived from both
-     *  handles (sorted, so it is symmetric), which means the same six digits appear on the other
-     *  device's verify sheet — the mutual check the iOS side has shown since its phase 7. */
-    data class PendingVerify(val handle: String, val name: String, val sas: String)
-
-    /** Non-null while the verify dialog should be showing. */
-    val pendingVerify = mutableStateOf<PendingVerify?>(null)
-
-    /** Decode a scanned QR and stage it for verification, without trusting it yet. */
-    fun stageScan(qrText: String) {
-        try {
-            val payload = QrPayload.decode(qrText)
-            pendingVerify.value = PendingVerify(
-                payload.recipientHandle,
-                payload.deviceName,
-                Sas.code(myHandle, payload.recipientHandle),
-            )
-        } catch (t: Throwable) {
-            setStatus(str(R.string.st_pairing_failed))
-        }
-    }
-
-    /** Stage a device discovered over mDNS for verification. Both sides already know each
-     *  other's handle from discovery, so no camera is needed and the codes match. */
-    fun stageDiscovered(peer: NsdDiscovery.Peer) {
-        pendingVerify.value = PendingVerify(
-            peer.recipientHandle,
-            peer.name,
-            Sas.code(myHandle, peer.recipientHandle),
-        )
-    }
-
-    /** Trust the staged peer after the user compared the code. Same pin as a scanned payload. */
-    fun confirmVerify() {
-        val pv = pendingVerify.value ?: return
-        try {
-            trustStore.pin(pv.handle, pv.name)
-            trustRevision.intValue++
-            refreshShareShortcuts()
-            setStatus(str(R.string.st_paired_with, pv.name))
-        } catch (t: Throwable) {
-            setStatus(str(R.string.st_pairing_failed))
-        }
-        pendingVerify.value = null
-    }
-
-    fun dismissVerify() {
-        pendingVerify.value = null
     }
 
     fun startReceiving() {
@@ -1869,6 +1812,8 @@ class TransferController(context: Context) {
                     leg.copy(state = LegState.FAILED, error = st.arg)
                 WanStatusKind.PQ_PENDING -> leg.copy(state = LegState.FAILED, error = str(R.string.pq_pending, leg.name))
                 WanStatusKind.PQ_REQUIRED -> leg.copy(state = LegState.FAILED, error = str(R.string.pq_required, leg.name))
+                WanStatusKind.NO_ROUTE -> leg.copy(state = LegState.FAILED, error = str(R.string.xfer_no_route, leg.name))
+                WanStatusKind.RELAY_OUTDATED -> leg.copy(state = LegState.FAILED, error = str(R.string.wan_relay_outdated))
                 else -> leg
             }
         }

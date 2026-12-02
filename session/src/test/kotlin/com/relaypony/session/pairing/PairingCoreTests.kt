@@ -3,30 +3,10 @@ package com.relaypony.session.pairing
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
-import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class PairingCoreTests {
-
-    @Test
-    fun qrPayload_roundTrips_includingAwkwardName() {
-        val original = QrPayload(
-            version = QrPayload.CURRENT_VERSION,
-            schemeId = 0x01,
-            recipientHandle = "age1qqqexamplehandle0000",
-            deviceName = "Kevin's Phone | \u00e9\u00f1 #2",
-        )
-        val decoded = QrPayload.decode(original.encode())
-        assertEquals(original, decoded)
-    }
-
-    @Test
-    fun qrPayload_rejectsMalformed() {
-        assertThrows(IllegalArgumentException::class.java) { QrPayload.decode("not-a-payload") }
-        assertThrows(IllegalArgumentException::class.java) { QrPayload.decode("RP1|01|age1xx") }
-        assertThrows(IllegalArgumentException::class.java) { QrPayload.decode("XX1|01|age1xx|name") }
-    }
 
     @Test
     fun trustStore_pinAndLookup() {
@@ -43,8 +23,7 @@ class PairingCoreTests {
     @Test
     fun pinnedPeer_isOneTapSendable_unknownIsNot() {
         val store = InMemoryTrustStore()
-        val payload = QrPayload(1, 0x01, "age1real", "Kevin's Phone")
-        Pairing.pinScanned(payload, store)
+        store.pin("age1real", "Kevin's Phone")
 
         assertEquals(PeerTrust.PINNED, Pairing.classify("age1real", store))
         assertTrue(Pairing.canSendOneTap("age1real", store))
@@ -57,7 +36,7 @@ class PairingCoreTests {
     fun spoofedName_withDifferentHandle_isNotTrusted() {
         // Pin the real device by its handle.
         val store = InMemoryTrustStore()
-        Pairing.pinScanned(QrPayload(1, 0x01, "age1real", "Kevin's Phone"), store)
+        store.pin("age1real", "Kevin's Phone")
 
         // Attacker advertises the SAME display name but its OWN (unpinned) handle.
         val attackerHandle = "age1attacker"

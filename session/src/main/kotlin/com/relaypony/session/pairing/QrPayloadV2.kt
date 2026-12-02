@@ -10,8 +10,8 @@ import java.security.SecureRandom
  *   RP2|<scheme 2-hex>|<handle>|<form(name)>|<b64u(pairNonce)>|<inboxId>|<form(relay)>
  *
  * Adds a fresh single-use pairing nonce (so a screenshot of an old QR can't complete a pairing),
- * this device's private relay inbox, and its relay when it isn't the default. [QrPayload] stays as
- * the v1 codec for "Show legacy QR" and for scanning 3.x devices.
+ * this device's private relay inbox, and its relay when it isn't the default. The older `RP1`
+ * code is gone in 5.0: it is neither shown nor accepted ([ScannedQr]).
  */
 data class QrPayloadV2(
     val schemeId: Byte,
@@ -64,17 +64,20 @@ data class QrPayloadV2(
     }
 }
 
-/** A scanned pairing QR of either version. */
-sealed class ScannedQr {
-    data class V1(val payload: QrPayload) : ScannedQr()
-    data class V2(val payload: QrPayloadV2) : ScannedQr()
+/**
+ * A scanned code was an `RP1` code, the one-way pairing code RelayPony 3 showed. 5.0 no longer
+ * pairs with it (PROTOCOL_v4.md section 7); the other device needs updating.
+ */
+class OldPairingCodeException : IllegalArgumentException("RP1 pairing codes are no longer accepted")
 
-    companion object {
-        /** Decodes `RP2` or `RP1`; throws IllegalArgumentException for anything else. */
-        fun decode(text: String): ScannedQr {
-            val t = text.trim()
-            return if (t.startsWith("${QrPayloadV2.MAGIC}|")) V2(QrPayloadV2.decode(t)) else V1(QrPayload.decode(t))
-        }
+object ScannedQr {
+    private const val OLD_MAGIC = "RP1|"
+
+    /** Decodes an `RP2` code. Throws [OldPairingCodeException] for `RP1`, IllegalArgumentException for anything else. */
+    fun decode(text: String): QrPayloadV2 {
+        val t = text.trim()
+        if (t.startsWith(OLD_MAGIC) && t.split("|").size == 4) throw OldPairingCodeException()
+        return QrPayloadV2.decode(t)
     }
 }
 

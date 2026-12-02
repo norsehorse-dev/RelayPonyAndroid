@@ -90,7 +90,6 @@
     <string name="st_cleared">Vorbereitete Dateien geleert</string>
     <string name="st_read_failed">Die ausgewählten Dateien konnten nicht gelesen werden</string>
     <string name="st_paired_with">Gekoppelt mit %1$s</string>
-    <string name="st_pairing_failed">Kopplung fehlgeschlagen: kein RelayPony-QR</string>
     <string name="st_received">%1$d Datei(en) von %2$s empfangen</string>
     <string name="st_listening">Lausche auf %1$d, angekündigt als %2$s</string>
     <string name="st_discovering">Suche nach Peers…</string>
@@ -210,11 +209,6 @@
     <string name="send_no_picker">Auf diesem Gerät ist kein Dateibrowser verfügbar. Sende stattdessen von deinem Telefon. Empfangen kann dieses Gerät weiterhin.</string>
     <string name="st_open_no_viewer">Keine App auf diesem Gerät kann %1$s öffnen.</string>
     <string name="wd_reason_wifi_off">WLAN ist ausgeschaltet</string>
-    <string name="verify_title">Mit %1$s koppeln</string>
-    <string name="verify_code_label">Bestätigungscode</string>
-    <string name="verify_hint">Wenn %1$s denselben Code anzeigt, ist die Verbindung verifiziert.</string>
-    <string name="verify_pair">Dieses Gerät koppeln</string>
-    <string name="verify_action">Verifizieren und koppeln</string>
     <string name="wd_hotspot_conflict">Schalte zuerst deinen Hotspot aus. Ein Telefon kann nicht gleichzeitig einen Hotspot teilen und Wi-Fi Direct nutzen.</string>
     <string name="rec_reachable_title">Dieses Telefon erreichen unter</string>
     <string name="rec_reachable_hint">Wenn das andere Gerät dieses Telefon nicht findet, gib eine davon in dessen \"Per Adresse senden\" ein.</string>
@@ -237,9 +231,6 @@
     <string name="pair_qr_body">Tippe auf dem anderen Gerät auf das Koppeln-Symbol, dann auf Scannen, und richte es auf diesen Code.</string>
     <string name="pair_qr_expires">Code läuft ab in %1$s</string>
     <string name="pair_qr_refresh">Neuer Code</string>
-    <string name="pair_qr_show_legacy">Anderes Gerät noch auf RelayPony 3? Älteren Code anzeigen</string>
-    <string name="pair_qr_legacy_body">Für ein Gerät, das noch RelayPony 3 nutzt. Die Kopplung gilt nur in eine Richtung: Jenes Gerät kann an dieses senden. Aktualisiere es auf RelayPony 4, um in beide Richtungen zu koppeln.</string>
-    <string name="pair_qr_show_new">Aktuellen Code anzeigen</string>
     <string name="pair_cam_why">RelayPony nutzt die Kamera nur, um den Kopplungscode des anderen Geräts zu lesen.</string>
     <string name="pair_cam_allow">Kamera erlauben</string>
     <string name="pair_cam_denied">Der Kamerazugriff ist für RelayPony aus. Schalte ihn in den Einstellungen ein oder kopple stattdessen mit einem Wortcode.</string>
@@ -278,7 +269,6 @@
     <string name="pair_done_title">Gekoppelt mit %1$s</string>
     <string name="pair_done_body">Ihr könnt euch jetzt gegenseitig senden, in der Nähe oder über das Internet.</string>
     <string name="pair_done_sending">Deine Dateien werden jetzt gesendet.</string>
-    <string name="pair_done_one_way">%1$s nutzt eine ältere RelayPony-Version, daher gilt diese Kopplung nur in eine Richtung: Du kannst an das Gerät senden. Aktualisiere es auf RelayPony 4, um in beide Richtungen zu koppeln.</string>
     <string name="pair_declined">Die Kopplung wurde auf %1$s abgebrochen.</string>
     <string name="pair_declined_unnamed">Die Kopplung wurde auf dem anderen Gerät abgebrochen.</string>
     <string name="pair_no_answer">%1$s hat nicht rechtzeitig bestätigt. Versuche es erneut.</string>
@@ -363,9 +353,6 @@
     <string name="adv_rotate_body">Gib diesem Gerät ein neues privates Postfach auf dem Relay-Server. Gekoppelte Geräte erfahren es, wenn du ihnen das nächste Mal etwas sendest. Bis dahin kommen Sendungen von ihnen über das Internet eventuell nicht an.</string>
     <string name="adv_rotate_confirm">Neues Postfach erstellen</string>
     <string name="adv_rotate_done">Dieses Gerät hat ein neues Postfach.</string>
-    <string name="adv_verify_title">Per Code mit einem Gerät in der Nähe koppeln</string>
-    <string name="adv_verify_body">Für Geräte, die noch RelayPony 3 nutzen. Beide Bildschirme zeigen einen 6-stelligen Code. Ein QR-Code oder Wortcode ist sicherer, wenn das andere Gerät RelayPony 4 hat.</string>
-    <string name="adv_verify_none">Derzeit keine ungekoppelten Geräte in der Nähe.</string>
     <string name="rec_unpaired_label">%1$s (nicht gekoppelt)</string>
     <string name="xfer_refused">%1$s hat dieses Gerät nicht gekoppelt. Koppelt die beiden erneut und versuche es dann noch einmal.</string>
     <string name="xfer_relay_hint">Wenn es weiterhin fehlschlägt, prüfe deine Verbindung oder den Relay-Server unter Erweitert.</string>
@@ -416,4 +403,9 @@
     <string name="sendto_not_here">Nicht in diesem Netzwerk</string>
     <string name="xfer_lan_only">%1$s ist nicht in diesem Netzwerk, und „Nur lokales Netzwerk“ ist an.</string>
     <string name="pair_word_lan_only">Wortcodes laufen über das Relay und sind daher aus, solange „Nur lokales Netzwerk“ an ist. Kopple stattdessen per QR-Code.</string>
+    <!-- 5.0: RelayPony 3 compatibility removed -->
+    <string name="pair_old_code">Dieser Code stammt von RelayPony 3 und lässt sich mit dieser Version nicht mehr koppeln. Aktualisiere RelayPony auf dem anderen Gerät und scanne dann den neuen Code.</string>
+    <string name="wan_no_route">Diese Kopplung funktioniert nicht über das Internet. Kopple die beiden Geräte erneut per QR-Code oder Wortcode.</string>
+    <string name="xfer_no_route">Diese Kopplung mit %1$s funktioniert nur im selben Netzwerk. Kopple die beiden erneut per QR-Code oder Wortcode, um über das Internet zu senden.</string>
+    <string name="wan_relay_outdated">Dein Relay-Server ist zu alt für Übertragungen über das Internet. Aktualisiere ihn oder setze den Relay-Server unter Erweitert zurück. Senden im selben Netzwerk funktioniert weiterhin.</string>
 </resources>

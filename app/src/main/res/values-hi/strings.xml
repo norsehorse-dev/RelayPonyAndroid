@@ -86,7 +86,6 @@
     <string name="st_cleared">स्टेज की गई फ़ाइलें साफ़ कीं</string>
     <string name="st_read_failed">चयनित फ़ाइलें पढ़ी नहीं जा सकीं</string>
     <string name="st_paired_with">%1$s के साथ युग्मित हुआ</string>
-    <string name="st_pairing_failed">युग्मन विफल: यह RelayPony QR नहीं है</string>
     <string name="st_received">%2$s से %1$d फ़ाइल प्राप्त हुईं</string>
     <string name="st_listening">%1$d पर सुन रहा है, %2$s के रूप में विज्ञापित</string>
     <string name="st_discovering">पीयर खोजे जा रहे हैं\u2026</string>
@@ -206,11 +205,6 @@
     <string name="send_no_picker">इस डिवाइस पर कोई फ़ाइल ब्राउज़र उपलब्ध नहीं है। इसके बजाय अपने फ़ोन से भेजें। यह डिवाइस अब भी प्राप्त कर सकता है।</string>
     <string name="st_open_no_viewer">इस डिवाइस पर कोई भी ऐप %1$s नहीं खोल सकता।</string>
     <string name="wd_reason_wifi_off">वाई-फ़ाई बंद है</string>
-    <string name="verify_title">%1$s के साथ युग्मित करें</string>
-    <string name="verify_code_label">सत्यापन कोड</string>
-    <string name="verify_hint">यदि %1$s पर यही कोड दिखता है, तो कनेक्शन सत्यापित है।</string>
-    <string name="verify_pair">इस डिवाइस को युग्मित करें</string>
-    <string name="verify_action">सत्यापित करें और युग्मित करें</string>
     <string name="wd_hotspot_conflict">पहले अपना हॉटस्पॉट बंद करें। एक फ़ोन एक साथ हॉटस्पॉट साझा नहीं कर सकता और Wi-Fi Direct का उपयोग नहीं कर सकता।</string>
     <string name="rec_reachable_title">इस फ़ोन तक यहाँ पहुँचें</string>
     <string name="rec_reachable_hint">यदि दूसरा डिवाइस इस फ़ोन को नहीं ढूँढ पाता, तो इनमें से कोई एक उसके \"पते से भेजें\" में टाइप करें।</string>
@@ -233,9 +227,6 @@
     <string name="pair_qr_body">दूसरे डिवाइस पर युग्मन आइकन, फिर स्कैन पर टैप करें, और कैमरा इस कोड की ओर करें।</string>
     <string name="pair_qr_expires">कोड %1$s में समाप्त होगा</string>
     <string name="pair_qr_refresh">नया कोड</string>
-    <string name="pair_qr_show_legacy">दूसरे डिवाइस पर RelayPony 3 है? पुराना कोड दिखाएँ</string>
-    <string name="pair_qr_legacy_body">उस डिवाइस के लिए जो अब भी RelayPony 3 पर है। यह एकतरफ़ा युग्मन करता है: वह डिवाइस इसे भेज सकता है। दोनों ओर से युग्मन के लिए उसे RelayPony 4 पर अपडेट करें।</string>
-    <string name="pair_qr_show_new">मौजूदा कोड दिखाएँ</string>
     <string name="pair_cam_why">RelayPony कैमरे का उपयोग केवल दूसरे डिवाइस का युग्मन कोड पढ़ने के लिए करता है।</string>
     <string name="pair_cam_allow">कैमरे की अनुमति दें</string>
     <string name="pair_cam_denied">RelayPony के लिए कैमरा अनुमति बंद है। इसे सेटिंग्स में चालू करें, या इसके बजाय शब्द कोड से युग्मित करें।</string>
@@ -274,7 +265,6 @@
     <string name="pair_done_title">%1$s से युग्मित हो गया</string>
     <string name="pair_done_body">अब आप एक-दूसरे को भेज सकते हैं, पास में या इंटरनेट पर।</string>
     <string name="pair_done_sending">आपकी फ़ाइलें अब भेजी जा रही हैं।</string>
-    <string name="pair_done_one_way">%1$s पर पुराना RelayPony है, इसलिए यह युग्मन एकतरफ़ा है: आप उसे भेज सकते हैं। दोनों ओर से युग्मन के लिए उसे RelayPony 4 पर अपडेट करें।</string>
     <string name="pair_declined">%1$s पर युग्मन रद्द कर दिया गया।</string>
     <string name="pair_declined_unnamed">दूसरे डिवाइस पर युग्मन रद्द कर दिया गया।</string>
     <string name="pair_no_answer">%1$s ने समय पर पुष्टि नहीं की। फिर से प्रयास करें।</string>
@@ -359,9 +349,6 @@
     <string name="adv_rotate_body">इस डिवाइस को रिले पर एक नया निजी इनबॉक्स दें। युग्मित डिवाइस इसे तब जानेंगे जब आप अगली बार उन्हें भेजेंगे। तब तक, इंटरनेट पर उनकी भेजी चीज़ें शायद न पहुँचें।</string>
     <string name="adv_rotate_confirm">नया इनबॉक्स बनाएँ</string>
     <string name="adv_rotate_done">इस डिवाइस को नया इनबॉक्स मिल गया है।</string>
-    <string name="adv_verify_title">पास के डिवाइस से कोड द्वारा युग्मित करें</string>
-    <string name="adv_verify_body">उन डिवाइस के लिए जो अब भी RelayPony 3 पर हैं। दोनों स्क्रीन पर 6 अंकों का कोड दिखता है। जब दूसरे डिवाइस पर RelayPony 4 हो, तो QR कोड या शब्द कोड ज़्यादा सुरक्षित है।</string>
-    <string name="adv_verify_none">अभी पास में कोई अयुग्मित डिवाइस नहीं है।</string>
     <string name="rec_unpaired_label">%1$s (युग्मित नहीं)</string>
     <string name="xfer_refused">%1$s में यह डिवाइस युग्मित नहीं है। दोनों को फिर से युग्मित करें, फिर दोबारा प्रयास करें।</string>
     <string name="xfer_relay_hint">अगर फिर भी विफल हो, तो अपना कनेक्शन या उन्नत में रिले सर्वर जाँचें।</string>
@@ -412,4 +399,9 @@
     <string name="sendto_not_here">इस नेटवर्क पर नहीं है</string>
     <string name="xfer_lan_only">%1$s इस नेटवर्क पर नहीं है, और केवल स्थानीय नेटवर्क चालू है।</string>
     <string name="pair_word_lan_only">शब्द कोड रिले से होकर जाते हैं, इसलिए केवल स्थानीय नेटवर्क चालू रहने पर वे बंद रहते हैं। इसके बजाय QR कोड से युग्मित करें।</string>
+    <!-- 5.0: RelayPony 3 compatibility removed -->
+    <string name="pair_old_code">यह कोड RelayPony 3 का है, जो अब इस संस्करण के साथ युग्मित नहीं हो सकता। दूसरे डिवाइस पर RelayPony अपडेट करें, फिर उसका नया कोड स्कैन करें।</string>
+    <string name="wan_no_route">यह युग्मन इंटरनेट पर काम नहीं करता। दोनों डिवाइस को QR कोड या शब्द कोड से फिर से युग्मित करें।</string>
+    <string name="xfer_no_route">%1$s के साथ यह युग्मन केवल एक ही नेटवर्क पर काम करता है। इंटरनेट पर भेजने के लिए दोनों को QR कोड या शब्द कोड से फिर से युग्मित करें।</string>
+    <string name="wan_relay_outdated">आपका रिले सर्वर इंटरनेट ट्रांसफ़र के लिए बहुत पुराना है। उसे अपडेट करें, या उन्नत में रिले सर्वर रीसेट करें। एक ही नेटवर्क पर भेजना अब भी काम करता है।</string>
 </resources>

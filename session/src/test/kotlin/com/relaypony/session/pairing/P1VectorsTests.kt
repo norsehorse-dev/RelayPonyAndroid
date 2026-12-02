@@ -58,8 +58,8 @@ class P1VectorsTests {
         val back = QrPayloadV2.decode(custom)
         assertEquals("https://relay.example.com", back.relay)
         assertArrayEquals(nonceA, back.pairNonce)
-        assertTrue(ScannedQr.decode(def) is ScannedQr.V2)
-        assertTrue(ScannedQr.decode("RP1|01|$handleA|Old+Phone") is ScannedQr.V1)
+        assertEquals(handleA, ScannedQr.decode(def).recipientHandle)
+        assertThrows(OldPairingCodeException::class.java) { ScannedQr.decode("RP1|01|$handleA|Old+Phone") }
         assertThrows(IllegalArgumentException::class.java) { QrPayloadV2.decode(def.replace("AAECAwQFBgcICQoLDA0ODw", "AAEC")) }
         assertThrows(IllegalArgumentException::class.java) { QrPayloadV2.decode("$def|extra") }
     }
@@ -131,7 +131,7 @@ class PairingFlowTests {
         val shower = PairingFlow.Shower(); val scanner = PairingFlow.Scanner()
         val qrText = shower.newQr(a.handle, "Phone A", a.inbox, "", 1_000).encode()
 
-        val qr = (ScannedQr.decode(qrText) as ScannedQr.V2).payload
+        val qr = ScannedQr.decode(qrText)
         val (req, outstanding) = scanner.request(qr, b.handle, "Phone B", b.inbox, "", 2_000)
         val sealedReq = PairMessages.seal(provider, qr.recipientHandle, req.encode())
 

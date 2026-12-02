@@ -90,7 +90,6 @@
     <string name="st_cleared">Arquivos preparados limpos</string>
     <string name="st_read_failed">Não foi possível ler os arquivos selecionados</string>
     <string name="st_paired_with">Pareado com %1$s</string>
-    <string name="st_pairing_failed">Falha no pareamento: não é um QR do RelayPony</string>
     <string name="st_received">%1$d arquivo(s) recebido(s) de %2$s</string>
     <string name="st_listening">Ouvindo em %1$d, anunciando como %2$s</string>
     <string name="st_discovering">Procurando pares…</string>
@@ -210,11 +209,6 @@
     <string name="send_no_picker">Nenhum navegador de arquivos está disponível neste dispositivo. Envie pelo seu celular. Este dispositivo ainda pode receber.</string>
     <string name="st_open_no_viewer">Nenhum app neste dispositivo pode abrir %1$s.</string>
     <string name="wd_reason_wifi_off">O Wi-Fi está desligado</string>
-    <string name="verify_title">Parear com %1$s</string>
-    <string name="verify_code_label">Código de verificação</string>
-    <string name="verify_hint">Se %1$s mostrar este mesmo código, a conexão está verificada.</string>
-    <string name="verify_pair">Parear este dispositivo</string>
-    <string name="verify_action">Verificar e parear</string>
     <string name="wd_hotspot_conflict">Desligue primeiro seu ponto de acesso. Um celular não pode compartilhar um ponto de acesso e usar o Wi-Fi Direct ao mesmo tempo.</string>
     <string name="rec_reachable_title">Alcance este telefone em</string>
     <string name="rec_reachable_hint">Se o outro dispositivo não encontrar este telefone, digite um destes no \"Enviar por endereço\" dele.</string>
@@ -237,9 +231,6 @@
     <string name="pair_qr_body">No outro dispositivo, toque no ícone de parear, depois em Escanear, e aponte para este código.</string>
     <string name="pair_qr_expires">O código expira em %1$s</string>
     <string name="pair_qr_refresh">Novo código</string>
-    <string name="pair_qr_show_legacy">O outro dispositivo usa o RelayPony 3? Mostrar o código antigo</string>
-    <string name="pair_qr_legacy_body">Para um dispositivo que ainda usa o RelayPony 3. O pareamento é de mão única: aquele dispositivo pode enviar para este. Atualize-o para o RelayPony 4 para parear nos dois sentidos.</string>
-    <string name="pair_qr_show_new">Mostrar o código atual</string>
     <string name="pair_cam_why">O RelayPony usa a câmera apenas para ler o código de pareamento do outro dispositivo.</string>
     <string name="pair_cam_allow">Permitir câmera</string>
     <string name="pair_cam_denied">O acesso à câmera está desativado para o RelayPony. Ative-o nas configurações ou pareie com um código de palavras.</string>
@@ -278,7 +269,6 @@
     <string name="pair_done_title">Pareado com %1$s</string>
     <string name="pair_done_body">Agora vocês podem enviar um para o outro, por perto ou pela internet.</string>
     <string name="pair_done_sending">Enviando seus arquivos agora.</string>
-    <string name="pair_done_one_way">%1$s usa uma versão antiga do RelayPony, então este pareamento é de mão única: você pode enviar para ele. Atualize-o para o RelayPony 4 para parear nos dois sentidos.</string>
     <string name="pair_declined">O pareamento foi cancelado em %1$s.</string>
     <string name="pair_declined_unnamed">O pareamento foi cancelado no outro dispositivo.</string>
     <string name="pair_no_answer">%1$s não confirmou a tempo. Tente novamente.</string>
@@ -363,9 +353,6 @@
     <string name="adv_rotate_body">Dê a este dispositivo uma nova caixa de entrada privada no relay. Os dispositivos pareados a conhecem na próxima vez que você enviar para eles. Até lá, envios deles pela internet podem não chegar.</string>
     <string name="adv_rotate_confirm">Criar nova caixa de entrada</string>
     <string name="adv_rotate_done">Este dispositivo tem uma nova caixa de entrada.</string>
-    <string name="adv_verify_title">Parear por código com um dispositivo próximo</string>
-    <string name="adv_verify_body">Para dispositivos que ainda usam o RelayPony 3. As duas telas mostram um código de 6 dígitos. Um código QR ou código de palavras é mais seguro quando o outro dispositivo tem o RelayPony 4.</string>
-    <string name="adv_verify_none">Nenhum dispositivo não pareado por perto no momento.</string>
     <string name="rec_unpaired_label">%1$s (não pareado)</string>
     <string name="xfer_refused">%1$s não tem este dispositivo pareado. Pareie os dois novamente e tente outra vez.</string>
     <string name="xfer_relay_hint">Se ainda falhar, verifique sua conexão ou o servidor de retransmissão em Avançado.</string>
@@ -416,4 +403,9 @@
     <string name="sendto_not_here">Fora desta rede</string>
     <string name="xfer_lan_only">%1$s não está nesta rede, e Somente rede local está ativado.</string>
     <string name="pair_word_lan_only">Os códigos de palavras passam pelo relay, então ficam desativados enquanto Somente rede local está ativado. Pareie com um código QR.</string>
+    <!-- 5.0: RelayPony 3 compatibility removed -->
+    <string name="pair_old_code">Esse código é do RelayPony 3, que não pode mais ser pareado com esta versão. Atualize o RelayPony no outro dispositivo e escaneie o novo código dele.</string>
+    <string name="wan_no_route">Este pareamento não funciona pela internet. Pareie os dois dispositivos novamente com um código QR ou um código de palavras.</string>
+    <string name="xfer_no_route">Este pareamento com %1$s só funciona na mesma rede. Pareie os dois novamente com um código QR ou um código de palavras para enviar pela internet.</string>
+    <string name="wan_relay_outdated">Seu servidor de retransmissão é antigo demais para transferências pela internet. Atualize-o ou redefina o servidor de retransmissão em Avançado. Enviar na mesma rede continua funcionando.</string>
 </resources>

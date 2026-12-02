@@ -4,7 +4,8 @@ Status: draft, Rev 1, December 2026. Normative for RelayPony 5.0 on Android, iOS
 Where this document and code disagree, the shared test vectors win, then this document.
 
 Everything in protocol v3 (PROTOCOL_v3.md) stays as it is unless a section below changes it.
-All sections are implemented on Android and iOS. The 3.x removal in section 7 lands with the release builds.
+All sections are implemented on Android and iOS. The removals in section 7.1 are implemented on
+Android; iOS and Desktop follow before release.
 
 ---
 
@@ -207,13 +208,45 @@ changed key is accepted on the strength of the key message's tag, and the user i
 | A pair made on 4.x, both now on 5.0 | Becomes post-quantum by itself on first contact. No re-pairing. |
 | Local network only | The key exchange runs over the LAN `PAIR` frame. |
 | One side restored from an older backup | It re-keys by itself; until that finishes, sends between the two fail with a message. |
-| 3.x | Not supported in 5.0: no handle polling, no plaintext `RPS1`, no `RP1` codes, no untagged HELLO from a paired device. |
+| 3.x | Not supported in 5.0. Section 7.1 lists what was removed. |
+| A pair with no inbox on record (made on 3.x, or by the old 6-digit check) | Still transfers on the same network. Over the internet it fails with a message until the two pair again. |
+| 5.0 on a 1.x self-hosted relay | Same-network pairing and transfers only. Internet transfers and word codes say the relay needs updating. |
 
 Known limits: the pairing messages and the first `RPG1` offer are sealed to the X25519 handle, so a
 recording opened later shows the names and inbox ids exchanged at pairing (rotating the inbox
 afterwards replaces the id); a device stays on the v3 forms toward a peer for as long as that peer
 stays on 4.x; and without "require post-quantum", who a device is talking to still rests on the
 X25519 pair key at the moment a hybrid key is first taken or replaced.
+
+### 7.1 What 5.0 removes
+
+Protocol v3 kept four things alive for RelayPony 3 devices "through all of 4.x". 5.0 drops them,
+along with the 6-digit nearby check that existed for the same devices. These rules replace the
+matching parts of PROTOCOL_v3.md sections 3, 5.1, 5.3, 6, 6.1, 9.2 and 10.
+
+- **Handle addressing.** A device polls its inbox with `mbox.poll` and nothing else. It never
+  sends `poll` or `send` with an `age1` address. Signaling, inbox announcements, key messages and
+  unpair notices go to the peer's inbox on the peer's relay, or are not sent over the relay at
+  all. A send over the internet to a paired device with no inbox on record fails up front with a
+  message that says to pair again.
+- **Plaintext signaling.** No `RPS1` line is sent, and one that arrives is never read: only a
+  sealed `RPS2` or `RPS3` from a pinned handle reaches the path. The "seen sealing" marker per
+  peer is gone, since there is nothing left to downgrade to.
+- **`RP1` codes.** The pair sheet shows `RP2` only. Scanning an `RP1` code pins nothing and tells
+  the user the other device needs updating.
+- **Untagged HELLO.** A HELLO whose handle is pinned must carry a tail that verifies (`RPH1` or
+  `RPH2`, by the rules in section 6.1). With no tail it is refused like any other unverified
+  sender, and the "has tagged before" marker per peer is gone. An unpinned sender is still taken
+  only when "Accept from unpaired nearby devices" is on.
+- **The 6-digit nearby check.** Pinning a discovered device by comparing a code derived from the
+  two handles is removed. Pairs made that way stay pinned.
+
+A relay is usable when its `info` answer lists `mbox`. A relay that answers `info` with an error
+is a 1.x relay: the device stops polling it and refuses internet sends with a message. No answer
+at all is not a verdict; the device keeps polling its inbox and asks again at the next send.
+
+RelayPony-Relay 2.1 stops accepting `age1` addresses in `send` and `poll`. It is deployed after
+the 5.0 apps are out, and no 5.0 client depends on it.
 
 ## 8. Identity backup, format 2
 

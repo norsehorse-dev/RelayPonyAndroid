@@ -1,13 +1,14 @@
 Sende Dateien privat von einem Gerät zum anderen. RelayPony ist eine verschlüsselte Dateiübertragung für Fotos, Videos, Dokumente, Ordner, Text und Links. Zwei Geräte einmal koppeln, dann über WLAN oder über das Internet senden. Kein Konto, keine Anmeldung, keine Kopie deiner Dateien in der Cloud.
 
 EINE AIRDROP-ALTERNATIVE, DIE ZWISCHEN ANDROID UND IPHONE FUNKTIONIERT
-RelayPony 4 auf Android und iPhone koppelt und sendet in beide Richtungen. Android zu Android, Android zu iPhone, Handy zu Tablet: dieselbe App, dieselbe Kopplung.
+RelayPony auf Android und iPhone koppelt und sendet in beide Richtungen. Android zu Android, Android zu iPhone, Handy zu Tablet: dieselbe App, dieselbe Kopplung.
 
 SO FUNKTIONIERT ES
 Kopple zwei Geräte, indem du einen QR-Code scannst oder einen kurzen Wortcode eingibst. Danach wählst du aus, was du senden willst, und tippst auf das Gerät. Geräte in der Nähe verbinden sich direkt über dein WLAN. Geräte in verschiedenen Netzwerken verbinden sich über das Internet, wenn möglich direkt, sonst über einen Relay, der immer nur verschlüsselte Daten sieht.
 
 WARUM RELAYPONY
 • Ende-zu-Ende-verschlüsselt mit dem Verschlüsselungsstandard age. Nur das gekoppelte Gerät kann öffnen, was du sendest.
+• Post-Quanten-Kopplung. Zwei Geräte mit RelayPony 5 ergänzen ihre Kopplung von selbst um ML-KEM-768-Schlüssel. So bleibt eine heute aufgezeichnete Übertragung auch vor einem künftigen Quantencomputer privat.
 • Kein Konto, keine Anmeldung, kein Cloud-Speicher. Der Relay reicht verschlüsselte Daten weiter und behält nichts.
 • Nur gekoppelte Geräte können dir senden. Alle anderen werden abgewiesen und aufgelistet, damit du sie koppeln kannst, wenn du willst.
 • WLAN-Dateiübertragung ohne Größenlimit durch die App. Sende ein Foto oder eine ganze Videosammlung.

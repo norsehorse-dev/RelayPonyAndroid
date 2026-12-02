@@ -90,7 +90,6 @@
     <string name="st_cleared">Fichiers préparés effacés</string>
     <string name="st_read_failed">Impossible de lire les fichiers sélectionnés</string>
     <string name="st_paired_with">Associé à %1$s</string>
-    <string name="st_pairing_failed">Échec de l\'association : ce n\'est pas un QR RelayPony</string>
     <string name="st_received">%1$d fichier(s) reçu(s) de %2$s</string>
     <string name="st_listening">À l\'écoute sur %1$d, annoncé comme %2$s</string>
     <string name="st_discovering">Recherche de pairs…</string>
@@ -210,11 +209,6 @@
     <string name="send_no_picker">Aucun explorateur de fichiers n\'est disponible sur cet appareil. Envoie plutôt depuis ton téléphone. Cet appareil peut toujours recevoir.</string>
     <string name="st_open_no_viewer">Aucune app de cet appareil ne peut ouvrir %1$s.</string>
     <string name="wd_reason_wifi_off">Le Wi-Fi est désactivé</string>
-    <string name="verify_title">Associer avec %1$s</string>
-    <string name="verify_code_label">Code de vérification</string>
-    <string name="verify_hint">Si %1$s affiche ce même code, la connexion est vérifiée.</string>
-    <string name="verify_pair">Associer cet appareil</string>
-    <string name="verify_action">Vérifier et associer</string>
     <string name="wd_hotspot_conflict">Désactive d\'abord ton point d\'accès. Un téléphone ne peut pas partager un point d\'accès et utiliser le Wi-Fi Direct en même temps.</string>
     <string name="rec_reachable_title">Joindre ce téléphone à</string>
     <string name="rec_reachable_hint">Si l\'autre appareil ne trouve pas ce téléphone, saisis l\'une de ces adresses dans son \"Envoyer par adresse\".</string>
@@ -237,9 +231,6 @@
     <string name="pair_qr_body">Sur l\'autre appareil, touche l\'icône d\'association, puis Scanner, et vise ce code.</string>
     <string name="pair_qr_expires">Le code expire dans %1$s</string>
     <string name="pair_qr_refresh">Nouveau code</string>
-    <string name="pair_qr_show_legacy">L\'autre appareil est sur RelayPony 3 ? Afficher l\'ancien code</string>
-    <string name="pair_qr_legacy_body">Pour un appareil encore sur RelayPony 3. L\'association est à sens unique : cet appareil peut envoyer vers celui-ci. Mets-le à jour vers RelayPony 4 pour associer dans les deux sens.</string>
-    <string name="pair_qr_show_new">Afficher le code actuel</string>
     <string name="pair_cam_why">RelayPony utilise l\'appareil photo uniquement pour lire le code d\'association de l\'autre appareil.</string>
     <string name="pair_cam_allow">Autoriser l\'appareil photo</string>
     <string name="pair_cam_denied">L\'accès à l\'appareil photo est désactivé pour RelayPony. Active-le dans les réglages, ou associe plutôt avec un code en mots.</string>
@@ -278,7 +269,6 @@
     <string name="pair_done_title">Associé à %1$s</string>
     <string name="pair_done_body">Vous pouvez maintenant vous envoyer des fichiers, à proximité ou par internet.</string>
     <string name="pair_done_sending">Envoi de tes fichiers en cours.</string>
-    <string name="pair_done_one_way">%1$s utilise une ancienne version de RelayPony, cette association est donc à sens unique : tu peux lui envoyer des fichiers. Mets-le à jour vers RelayPony 4 pour associer dans les deux sens.</string>
     <string name="pair_declined">L\'association a été annulée sur %1$s.</string>
     <string name="pair_declined_unnamed">L\'association a été annulée sur l\'autre appareil.</string>
     <string name="pair_no_answer">%1$s n\'a pas confirmé à temps. Réessaie.</string>
@@ -363,9 +353,6 @@
     <string name="adv_rotate_body">Donne à cet appareil une nouvelle boîte de réception privée sur le relais. Les appareils associés l\'apprennent la prochaine fois que tu leur envoies quelque chose. D\'ici là, leurs envois par internet risquent de ne pas arriver.</string>
     <string name="adv_rotate_confirm">Créer une nouvelle boîte de réception</string>
     <string name="adv_rotate_done">Cet appareil a une nouvelle boîte de réception.</string>
-    <string name="adv_verify_title">Associer par code avec un appareil à proximité</string>
-    <string name="adv_verify_body">Pour les appareils encore sur RelayPony 3. Les deux écrans affichent un code à 6 chiffres. Un code QR ou un code en mots est plus sûr quand l\'autre appareil a RelayPony 4.</string>
-    <string name="adv_verify_none">Aucun appareil non associé à proximité pour le moment.</string>
     <string name="rec_unpaired_label">%1$s (non associé)</string>
     <string name="xfer_refused">%1$s n\'a pas cet appareil parmi ses appareils associés. Associe à nouveau les deux, puis réessaie.</string>
     <string name="xfer_relay_hint">Si ça échoue encore, vérifie ta connexion, ou le serveur relais dans Avancé.</string>
@@ -416,4 +403,9 @@
     <string name="sendto_not_here">Pas sur ce réseau</string>
     <string name="xfer_lan_only">%1$s n\'est pas sur ce réseau, et Réseau local uniquement est activé.</string>
     <string name="pair_word_lan_only">Les codes en mots passent par le relais, ils sont donc désactivés tant que Réseau local uniquement est activé. Associez plutôt par code QR.</string>
+    <!-- 5.0: RelayPony 3 compatibility removed -->
+    <string name="pair_old_code">Ce code vient de RelayPony 3, qui ne peut plus s\'associer avec cette version. Mets à jour RelayPony sur l\'autre appareil, puis scanne son nouveau code.</string>
+    <string name="wan_no_route">Cette association ne fonctionne pas par Internet. Associe à nouveau les deux appareils avec un code QR ou un code en mots.</string>
+    <string name="xfer_no_route">Cette association avec %1$s ne fonctionne que sur le même réseau. Associe à nouveau les deux avec un code QR ou un code en mots pour envoyer par Internet.</string>
+    <string name="wan_relay_outdated">Ton serveur relais est trop ancien pour les transferts par Internet. Mets-le à jour, ou réinitialise le serveur relais dans Avancé. L\'envoi sur le même réseau fonctionne toujours.</string>
 </resources>

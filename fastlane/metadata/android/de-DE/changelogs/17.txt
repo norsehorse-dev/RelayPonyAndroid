@@ -1,0 +1,7 @@
+RelayPony 5.0.0 bringt Post-Quanten-Schlüssel.
+
+• Gekoppelte Geräte mit RelayPony 5 wechseln von selbst zur Post-Quanten-Verschlüsselung, ohne erneutes Koppeln
+• Neuer Schalter unter Erweitert: Post-Quanten-Sicherheit verlangen
+• Dieses Gerät taucht nicht mehr in der eigenen Liste der Geräte in der Nähe auf
+• Das Identitäts-Backup scheitert nicht mehr auf Handys mit wenig Arbeitsspeicher
+• Geräte mit RelayPony 3 werden nicht mehr unterstützt. Aktualisiere sie, um zu koppeln und zu senden

@@ -27,6 +27,10 @@ enum class WanStatusKind {
     PQ_PENDING,
     /** 5.0: this device requires post-quantum and the other one isn't on RelayPony 5 yet. */
     PQ_REQUIRED,
+    /** 5.0: no relay inbox is on record for this device; pairing again fixes it. */
+    NO_ROUTE,
+    /** 5.0: this device's relay server has no mailboxes (a 1.x relay) and needs updating. */
+    RELAY_OUTDATED,
 }
 
 /**

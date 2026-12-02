@@ -1,0 +1,7 @@
+RelayPony 5.0.0 ajoute les clés post-quantiques.
+
+• Les appareils associés sous RelayPony 5 passent d'eux-mêmes au chiffrement post-quantique, sans nouvelle association
+• Nouveau réglage dans Avancé : Exiger le post-quantique
+• Cet appareil n'apparaît plus dans sa propre liste d'appareils à proximité
+• La sauvegarde de l'identité n'échoue plus sur les téléphones qui ont peu de mémoire
+• Les appareils sous RelayPony 3 ne sont plus pris en charge. Mettez-les à jour pour associer et envoyer
